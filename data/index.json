@@ -1,5 +1,65 @@
 [
   {
+    "id": "simpsons-accessories-by-kinder-2008",
+    "name": "Симпсоны: Аксессуары от Киндер",
+    "name_en": "Simpsons: Accessories by Kinder",
+    "year": 2008,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/simpsons-accessories-by-kinder-2008/cover.webp",
+    "kind": "",
+    "description": "Серия «Симпсоны: Аксессуары», 2008 год.",
+    "description_en": "\"Simpsons: Accessories\" series, 2008.",
+    "visible": true
+  },
+  {
+    "id": "marvel-heroes-usa-by-kinder-2020",
+    "name": "Герои Марвел (США) от Киндер",
+    "name_en": "Marvel Heroes (USA) by Kinder",
+    "year": 2020,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/marvel-heroes-usa-by-kinder-2020/cover.webp",
+    "kind": "",
+    "description": "Серия «Герои Марвел (США)», 2020 год.",
+    "description_en": "\"Marvel Heroes (USA)\" series, 2020.",
+    "visible": true
+  },
+  {
+    "id": "marvel-heroes-by-kinder-2021",
+    "name": "Герои Марвел от Киндер",
+    "name_en": "Marvel Heroes by Kinder",
+    "year": 2021,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/marvel-heroes-by-kinder-2021/cover.webp",
+    "kind": "",
+    "description": "Серия «Герои Марвел», 2021 год.",
+    "description_en": "\"Marvel Heroes\" series, 2021.",
+    "visible": true
+  },
+  {
+    "id": "marvel-super-heroes-usa-by-kinder-2018",
+    "name": "Супергерои Марвел (США) от Киндер",
+    "name_en": "Marvel Super Heroes (USA) by Kinder",
+    "year": 2018,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/marvel-super-heroes-usa-by-kinder-2018/cover.webp",
+    "kind": "",
+    "description": "Серия «Супергерои Марвел (США)», 2018 год.",
+    "description_en": "\"Marvel Super Heroes (USA)\" series, 2018.",
+    "visible": true
+  },
+  {
+    "id": "spider-man-and-avengers-by-kinder-2017",
+    "name": "Человек-Паук и Мстители от Киндер",
+    "name_en": "Spider-Man and Avengers by Kinder",
+    "year": 2017,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/spider-man-and-avengers-by-kinder-2017/cover.webp",
+    "kind": "",
+    "description": "Серия «Человек-Паук и Мстители», 2017 год.",
+    "description_en": "\"Spider-Man and Avengers\" series, 2017.",
+    "visible": true
+  },
+  {
     "id": "sponge-bob-square-pants-easter-2014",
     "name": "Губка Боб / Спанч Боб: Квадратные Штаны (Пасхальная)",
     "name_en": "Sponge Bob: Square Pants (Easter)",
