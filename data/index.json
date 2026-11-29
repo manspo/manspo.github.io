@@ -1,5 +1,17 @@
 [
   {
+    "id": "china-new-year-year-of-the-goat-by-kinder-2027",
+    "name": "Китайский Новый год – Год Козы от Киндер",
+    "name_en": "China New Year - Year Of The Goat by Kinder",
+    "year": 2027,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/china-new-year-year-of-the-goat-by-kinder-2027/cover.webp",
+    "kind": "joy",
+    "description": "Серия посвященная Китайскому Новому Году",
+    "description_en": "Series dedicated to Chinese New Year",
+    "visible": true
+  },
+  {
     "id": "justice-league-by-kinder-2018",
     "name": "Лига Справедливости от Киндер",
     "name_en": "Justice League by Kinder",
