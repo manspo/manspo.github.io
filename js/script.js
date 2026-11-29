@@ -2916,8 +2916,12 @@ async function initForSale() {
           </div>
           <div class="forsale-item-tags">
             <span class="tag tag-primary">${escapeHtml(typeLabels[item.type] || item.type)}</span>
-            ${item.forsale && item.code ? `<span class="tag tag-code">${escapeHtml(item.code)}</span>` : ''}
-            ${item.forsale2 && item.code2 ? `<span class="tag tag-code tag-code2" style="background:#dbeafe; color:#1e40af;">${escapeHtml(item.code2)}</span>` : ''}
+            ${item.forsale && item.code 
+              ? `<span class="tag tag-code">${escapeHtml(item.code)}</span>` 
+              : `<span class="tag tag-code" style="visibility: hidden;">—</span>`}
+            ${item.forsale2 && item.code2 
+              ? `<span class="tag tag-code tag-code2" style="background:#dbeafe; color:#1e40af;">${escapeHtml(item.code2)}</span>` 
+              : `<span class="tag tag-code" style="visibility: hidden;">—</span>`}
             ${item.condition ? `<span class="tag tag-condition">⚠️ ${escapeHtml(item.condition)}</span>` : ''}
           </div>
           ${seriesBlockHtml}
@@ -3809,8 +3813,12 @@ window.seriesLinkedIndexes = linkedIndexes;
                   <img src="${imageUrl}" alt="${safeName}" loading="lazy" onerror="this.src='images/placeholder.svg'" onclick="openLightbox(${globalIndex}, window.seriesGalleryImages, window.seriesGalleryTitles)" style="cursor:pointer">
                 </div>
                 <div class="figure-codes-row">
-                  <div class="figure-code copyable-code" data-code="${escapeHtml(itemCode)}" title="Нажмите, чтобы скопировать">${escapeHtml(itemCode) || '—'}</div>
-                  ${itemCode2 ? `<div class="figure-code2 copyable-code" data-code="${escapeHtml(itemCode2)}" title="Нажмите, чтобы скопировать">${escapeHtml(itemCode2)}</div>` : ''}
+                  ${itemCode 
+                    ? `<div class="figure-code copyable-code" data-code="${escapeHtml(itemCode)}" title="Нажмите, чтобы скопировать">${escapeHtml(itemCode)}</div>` 
+                    : `<div class="figure-code" style="visibility: hidden;">—</div>`}
+                  ${itemCode2 
+                    ? `<div class="figure-code2 copyable-code" data-code="${escapeHtml(itemCode2)}" title="Нажмите, чтобы скопировать">${escapeHtml(itemCode2)}</div>` 
+                    : `<div class="figure-code2" style="visibility: hidden;">—</div>`}
                 </div>
                 <div class="figure-status-row">
                   <div class="status-group">

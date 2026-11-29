@@ -1,5 +1,53 @@
 [
   {
+    "id": "justice-league-by-kinder-2018",
+    "name": "Лига Справедливости от Киндер",
+    "name_en": "Justice League by Kinder",
+    "year": 2018,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/justice-league-by-kinder-2018/cover.webp",
+    "kind": "",
+    "description": "Серия «Лига Справедливости», 2018 год.",
+    "description_en": "\"Justice League\" series, 2018.",
+    "visible": true
+  },
+  {
+    "id": "cool-penguins-maxi-by-kinder-2018",
+    "name": "Крутые Пингвины Макси от Киндер",
+    "name_en": "Cool Penguins Maxi by Kinder",
+    "year": 2018,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/cool-penguins-maxi-by-kinder-2018/cover.webp",
+    "kind": "",
+    "description": "Серия «Крутые Пингвины Макси», 2018 год.",
+    "description_en": "\"Cool Penguins Maxi\" series, 2018.",
+    "visible": true
+  },
+  {
+    "id": "dragon-ball-z-series-2-by-dolci-preziosi-2001",
+    "name": "Драгонболл - Драконий жемчуг Серия 2 от Дольчи Прециози",
+    "name_en": "Dragon Ball Z Series 2 by Dolci Preziosi",
+    "year": 2001,
+    "manufacturer": "dolci-preziosi",
+    "cover": "images/series/dolci-preziosi/dragon-ball-z-series-2-by-dolci-preziosi-2001/cover.webp",
+    "kind": "",
+    "description": "Серия «Драгонболл - Драконий жемчуг Серия 2», 2001 год.",
+    "description_en": "\"Dragon Ball Z Series 2\" series, 2001.",
+    "visible": true
+  },
+  {
+    "id": "donald-and-friends-by-kinder-1988",
+    "name": "Дональд и его Друзья от Киндер",
+    "name_en": "Donald and Friends by Kinder",
+    "year": 1988,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/donald-and-friends-by-kinder-1988/cover.webp",
+    "kind": "",
+    "description": "Серия «Дональд и его Друзья», 1988 год.",
+    "description_en": "\"Donald and Friends\" series, 1988.",
+    "visible": true
+  },
+  {
     "id": "new-years-laughs-year-of-the-rat-by-landrin-2007",
     "name": "Новогодние смешинки: Год Крысы от Ландрин",
     "name_en": "New Year's Laughs - Year of the Rat by Landrin",
