@@ -909,6 +909,25 @@ let currentZoom = 1;
 let isPanning = false;
 let startX = 0, startY = 0, translateX = 0, translateY = 0;
 
+function updateLightboxArrows(idx) {
+  const upBtn = document.getElementById('lightboxUpBtn');
+  const downBtn = document.getElementById('lightboxDownBtn');
+  if (!upBtn || !downBtn) return;
+
+  // Проверяем, есть ли связка для текущего индекса
+  const hasLink = window.seriesLinkedIndexes && window.seriesLinkedIndexes[idx] !== undefined;
+  // Скрываем на мобильных (по желанию, можно убрать эту проверку)
+  const isMobile = window.innerWidth <= 768;
+
+  if (hasLink && !isMobile) {
+    upBtn.style.display = 'flex';
+    downBtn.style.display = 'flex';
+  } else {
+    upBtn.style.display = 'none';
+    downBtn.style.display = 'none';
+  }
+}
+
 window.openLightbox = function(index, images, titles) {
   try {
     lightboxImages = images || [];
@@ -936,22 +955,7 @@ window.openLightbox = function(index, images, titles) {
 
       updateLightboxTitle(idx);
 
-      // ===== ЛОГИКА ДЛЯ СТРЕЛОК ВВЕРХ/ВНИЗ =====
-      const upBtn = document.getElementById('lightboxUpBtn');
-      const downBtn = document.getElementById('lightboxDownBtn');
-      
-      if (upBtn && downBtn) {
-        // Проверяем, есть ли связка для текущего индекса
-        const hasLink = window.seriesLinkedIndexes && window.seriesLinkedIndexes[idx] !== undefined;
-        
-        if (hasLink) {
-          upBtn.style.display = 'flex';
-          downBtn.style.display = 'flex';
-        } else {
-          upBtn.style.display = 'none';
-          downBtn.style.display = 'none';
-        }
-      }
+      updateLightboxArrows(idx);
       // ==========================================
 
       lightbox.style.display = 'flex';
@@ -1216,6 +1220,7 @@ window.prevLightboxImage = function() {
     img.src = lightboxImages[currentLightboxIndex];
     document.getElementById('imageCounter').textContent = `${currentLightboxIndex + 1} / ${lightboxImages.length}`;
     updateLightboxTitle(currentLightboxIndex);
+    updateLightboxArrows(currentLightboxIndex); // <--- Добавить эту строку
     setTimeout(() => initZoomFeatures(), 100);
   }
 };
@@ -1228,6 +1233,7 @@ window.nextLightboxImage = function() {
     img.src = lightboxImages[currentLightboxIndex];
     document.getElementById('imageCounter').textContent = `${currentLightboxIndex + 1} / ${lightboxImages.length}`;
     updateLightboxTitle(currentLightboxIndex);
+    updateLightboxArrows(currentLightboxIndex); // <--- Добавить эту строку
     setTimeout(() => initZoomFeatures(), 100);
   }
 };

@@ -1911,11 +1911,12 @@ main {
   }
   
   .lightbox .lightbox-content {
-    width: 100% !important;
-    height: 100% !important;
+    width: auto;
+    height: auto;
     max-width: 60%;
     max-height: 60%;
     object-fit: contain;
+    margin: 0 auto; /* <--- Добавили центрирование */
   }
 
   .lightbox-prev, .lightbox-next { width: 44px; height: 44px; font-size: 24px; }
