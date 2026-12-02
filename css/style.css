@@ -1915,8 +1915,8 @@ main {
   .lightbox .lightbox-content {
     width: auto !important;
     height: auto !important;
-    max-width: 85vw !important; 
-    max-height: 65vh !important;
+    max-width: 70vw !important; 
+    max-height: 50vh !important;
     object-fit: contain !important;
     margin: 0 !important;
     padding: 0 !important;
