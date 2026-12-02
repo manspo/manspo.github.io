@@ -388,14 +388,77 @@
       a.click();
     }
 
+    // --- определение производителя ---
+    function getManufacturer(file) {
+      const d = file.data || {};
+
+      // 1) Главное: поле manufacturer (как в JSON: "dairy-4-fun")
+      if (typeof d.manufacturer === 'string' && d.manufacturer.trim()) {
+        return sanitizeFolderName(d.manufacturer);
+      }
+
+      // 2) Если manufacturer — объект { name: '...' }
+      if (d.manufacturer && typeof d.manufacturer === 'object') {
+        const n = d.manufacturer.name || d.manufacturer.title || d.manufacturer.en;
+        if (typeof n === 'string' && n.trim()) return sanitizeFolderName(n);
+      }
+
+      // 3) Резервные поля
+      const candidates = [d.brand, d.company, d.producer, d.maker, d.vendor];
+      for (const c of candidates) {
+        if (typeof c === 'string' && c.trim()) return sanitizeFolderName(c);
+      }
+
+      // 4) Fallback: из имени файла — часть после "by-" и до следующего дефиса
+      //    "sporty-rabbits-by-dairy-4-fun-2016.json" -> "dairy"
+      const base = (file.fileName || '').replace(/\.json$/i, '');
+      const m = base.match(/-by-([^-]+)/i);
+      if (m && m[1]) return sanitizeFolderName(m[1]);
+
+      // 5) Совсем крайний случай: префикс до первого разделителя
+      const prefix = base.split(/[_\-\s]+/)[0];
+      if (prefix && prefix.length >= 2) return sanitizeFolderName(prefix);
+
+      return 'Unknown';
+    }
+
+    function sanitizeFolderName(name) {
+      let s = String(name).trim().replace(/[\\/:*?"<>|]/g, '_');
+      s = s.replace(/\s+/g, ' ').trim();
+      if (s.length > 80) s = s.slice(0, 80).trim();
+      return s || 'Unknown';
+    }
+
     function downloadAllJSON() {
       if (files.length === 0) return;
-      files.forEach(file => {
+
+      // Один файл — напрямую, без архива
+      if (files.length === 1) {
+        const file = files[0];
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(file.data, null, 2));
         const a = document.createElement('a');
         a.href = dataStr;
         a.download = file.fileName || 'updated.json';
         a.click();
+        return;
+      }
+
+      // Несколько файлов — ZIP с папками по производителю
+      const zip = new JSZip();
+
+      files.forEach(file => {
+        const manufacturer = getManufacturer(file);
+        const folder = zip.folder(manufacturer);
+        folder.file(file.fileName || 'updated.json', JSON.stringify(file.data, null, 2));
+      });
+
+      zip.generateAsync({ type: 'blob' }).then(function(blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'json_files.zip';
+        a.click();
+        URL.revokeObjectURL(url);
       });
     }
 
@@ -438,5 +501,7 @@
       URL.revokeObjectURL(url);
     }
   </script>
+  <!-- JSZip для упаковки нескольких JSON в ZIP-архив -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </body>
 </html>
