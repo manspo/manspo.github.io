@@ -935,7 +935,6 @@ window.openLightbox = function(index, images, titles) {
     currentLightboxIndex = typeof index === 'number' ? index : 0;
     const lightbox = document.getElementById('lightbox');
     const img = document.getElementById('lightboxImg');
-    const counter = document.getElementById('imageCounter');
 
     resetZoom();
     document.body.style.overflow = 'hidden';
@@ -943,22 +942,21 @@ window.openLightbox = function(index, images, titles) {
     if (lightbox && img && lightboxImages.length > 0) {
       const idx = Math.min(Math.max(currentLightboxIndex, 0), lightboxImages.length - 1);
       img.src = lightboxImages[idx];
-      if (counter) counter.textContent = `${idx + 1} / ${lightboxImages.length}`;
-
-      if (lightboxImages.length <= 1) {
-        lightbox.classList.add('single-image');
-        if (counter) counter.style.display = 'none';
-      } else {
-        lightbox.classList.remove('single-image');
-        if (counter) counter.style.display = '';
-      }
+	    img.style.transform = 'none'; // Принудительный сброс
+        img.style.left = 'auto';
+        img.style.margin = '0';
 
       updateLightboxTitle(idx);
-
       updateLightboxArrows(idx);
-      // ==========================================
-
       lightbox.style.display = 'flex';
+      
+      // Принудительное центрирование после отображения
+      setTimeout(() => {
+        if (img) {
+          img.style.transform = 'none';
+          img.style.margin = 'auto';
+        }
+      }, 10);
       img.onload = function() { initZoomFeatures(); };
       if (img.complete) setTimeout(() => initZoomFeatures(), 50);
     }
@@ -998,8 +996,16 @@ function resetZoom() {
   const img = document.getElementById('lightboxImg');
   if (!img) return;
   currentZoom = 1;
-  translateX = 0; translateY = 0;
-  img.style.transform = 'scale(1) translate(0px, 0px)';
+  translateX = 0; 
+  translateY = 0;
+  
+  // Жестко сбрасываем стили
+  img.style.transform = 'none'; 
+  img.style.margin = 'auto';
+  img.style.position = 'relative';
+  img.style.left = 'auto';
+  img.style.top = 'auto';
+  
   img.classList.remove('zoomed');
   img.style.cursor = 'zoom-in';
   const titleEl = document.querySelector('#lightbox .lightbox-title');
@@ -1218,9 +1224,8 @@ window.prevLightboxImage = function() {
     const img = document.getElementById('lightboxImg');
     resetZoom();
     img.src = lightboxImages[currentLightboxIndex];
-    document.getElementById('imageCounter').textContent = `${currentLightboxIndex + 1} / ${lightboxImages.length}`;
     updateLightboxTitle(currentLightboxIndex);
-    updateLightboxArrows(currentLightboxIndex); // <--- Добавить эту строку
+    updateLightboxArrows(currentLightboxIndex); 
     setTimeout(() => initZoomFeatures(), 100);
   }
 };
@@ -1231,9 +1236,8 @@ window.nextLightboxImage = function() {
     const img = document.getElementById('lightboxImg');
     resetZoom();
     img.src = lightboxImages[currentLightboxIndex];
-    document.getElementById('imageCounter').textContent = `${currentLightboxIndex + 1} / ${lightboxImages.length}`;
     updateLightboxTitle(currentLightboxIndex);
-    updateLightboxArrows(currentLightboxIndex); // <--- Добавить эту строку
+    updateLightboxArrows(currentLightboxIndex); 
     setTimeout(() => initZoomFeatures(), 100);
   }
 };

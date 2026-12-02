@@ -1903,20 +1903,28 @@ main {
   .timeline-year { font-size: 36px; }
 
   .lightbox .lightbox-zoom-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
+    display: grid !important; /* Сетка — самый жесткий способ центрирования */
+    place-items: center !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden;
   }
   
   .lightbox .lightbox-content {
-    width: auto;
-    height: auto;
-    max-width: 60%;
-    max-height: 60%;
-    object-fit: contain;
-    margin: 0 auto; /* <--- Добавили центрирование */
+    width: auto !important;
+    height: auto !important;
+    max-width: 85vw !important; 
+    max-height: 65vh !important;
+    object-fit: contain !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important; /* Убираем absolute */
+    transform: translate(0, 0) !important; /* Убиваем любые сдвиги от JS */
+    left: auto !important;
+    top: auto !important;
+    box-shadow: none !important;
   }
 
   .lightbox-prev, .lightbox-next { width: 44px; height: 44px; font-size: 24px; }
