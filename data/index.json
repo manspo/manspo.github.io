@@ -1,5 +1,17 @@
 [
   {
+    "id": "mini-puzzleland-birdieland-by-maraja-2004",
+    "name": "Мини-Пазлленд: Птичий мир от Марайа",
+    "name_en": "Mini Puzzleland: Birdieland by Maraja",
+    "year": 2004,
+    "manufacturer": "maraja",
+    "cover": "images/series/maraja/mini-puzzleland-birdieland-by-maraja-2004/cover.webp",
+    "kind": "",
+    "description": "Серия «Мини-Пазлленд: Птичий мир», 2004 год.",
+    "description_en": "\"Mini Puzzleland: Birdieland\" series, 2004.",
+    "visible": true
+  },
+  {
     "id": "mole-mission-wall-mission-maulwurf-gartenland-by-kinder-2004",
     "name": "Миссия Крот: Стенка от Киндер",
     "name_en": "Mole Mission: Wall - Mission Maulwurf: Gartenland by Kinder",
