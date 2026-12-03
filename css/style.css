@@ -1921,7 +1921,6 @@ main {
     margin: 0 !important;
     padding: 0 !important;
     position: static !important; /* Убираем absolute */
-    transform: translate(0, 0) !important; /* Убиваем любые сдвиги от JS */
     left: auto !important;
     top: auto !important;
     box-shadow: none !important;
@@ -2313,3 +2312,17 @@ main {
     word-break: break-word;
   }
 }
+
+  .figures-list {
+    grid-template-columns: 1fr !important; /* Строго одна колонка */
+    gap: 16px !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  
+  .figure-item {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
