@@ -1,5 +1,17 @@
 [
   {
+    "id": "spider-man-3-by-dolci-preziosi-2007",
+    "name": "Человек-Паук 3: Враг в Отражении от Дольчи Прециози",
+    "name_en": "Spider-Man 3 by Dolci Preziosi",
+    "year": 2007,
+    "manufacturer": "dolci-preziosi",
+    "cover": "images/series/dolci-preziosi/spider-man-3-by-dolci-preziosi-2007/cover.webp",
+    "kind": "",
+    "description": "Серия «Человек-Паук 3: Враг в Отражении», 2007 год.",
+    "description_en": "\"Spider-Man 3\" series, 2007.",
+    "visible": true
+  },
+  {
     "id": "tabaluga-dragon-summer-drachenstark-by-kinder-2000",
     "name": "Табалуга Дракончик: Лето от Киндер",
     "name_en": "Tabaluga Dragon: Summer / Drachenstark by Kinder",
