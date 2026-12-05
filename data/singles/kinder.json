@@ -1,5 +1,29 @@
 [
   {
+    "id": "kinderionoscannerbarcode",
+    "code": "",
+    "name": "Киндерино для сканирования штрих-кода",
+    "name_en": "Kinderino for barcode scanning",
+    "year": 1988,
+    "manufacturer": "kinder",
+    "image": "images/singles/kinder/KinderionoSB.webp",
+    "description": "",
+    "description_en": "",
+    "owned": false,
+    "forsale": false,
+    "forsale_date": "",
+    "avito": "",
+    "price": "",
+    "condition": "",
+    "condition_en": "",
+    "date_added": "2026-12-05",
+    "insert": {
+      "name": "",
+      "name_en": "",
+      "code": "",
+      "image": ""
+    }
+  },  {
     "id": "kinder-single-vd057a",
     "code": "VD057A",
     "name": "Фотоаппарат",

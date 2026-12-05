@@ -1,10 +1,10 @@
 {
-  "id": "the-magic-roundabout-by-kinder-2005",
+  "id": "magic-roundabout-by-kinder-2005",
   "name": "Волшебная Карусель от Киндер",
-  "name_en": "The Magic Roundabout by Kinder",
+  "name_en": "Magic Roundabout by Kinder",
   "year": 2005,
   "manufacturer": "kinder",
-  "cover": "images/series/kinder/the-magic-roundabout-by-kinder-2005/cover.webp",
+  "cover": "images/series/kinder/magic-roundabout-by-kinder-2005/cover.webp",
   "description": "Серия «Волшебная Карусель», 2005 год.",
   "description_en": "\"The Magic Roundabout\" series, 2005.",
   "kind": "",
@@ -21,12 +21,12 @@
   "fullSeriesDescription_en": "",
   "figures": [
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig1",
+      "id": "magic-roundabout-by-kinder-2005_fig1",
       "name": "Брайан",
       "name_en": "Brian / Ambroise",
       "code": "S-302",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/1-f-brian-ambroise-s-302.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/1-f-brian-ambroise-s-302.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -38,12 +38,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig2",
+      "id": "magic-roundabout-by-kinder-2005_fig2",
       "name": "Дилан",
       "name_en": "Dylan / Flappy",
       "code": "S-305",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/2-f-dylan-flappy-s-305.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/2-f-dylan-flappy-s-305.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -55,12 +55,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig3",
+      "id": "magic-roundabout-by-kinder-2005_fig3",
       "name": "Дугал",
       "name_en": "Dougal / Pollux",
       "code": "S-303",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/3-f-dougal-pollux-s-303.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/3-f-dougal-pollux-s-303.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -72,12 +72,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig4",
+      "id": "magic-roundabout-by-kinder-2005_fig4",
       "name": "Зебеди",
       "name_en": "Zebedee / Zebulon",
       "code": "S-306",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/4-f-zebedee-zebulon-s-306.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/4-f-zebedee-zebulon-s-306.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -89,12 +89,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig5",
+      "id": "magic-roundabout-by-kinder-2005_fig5",
       "name": "Зибад",
       "name_en": "Zeebad / Zabadie",
       "code": "S-307",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/5-f-zeebad-zabadie-s-307.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/5-f-zeebad-zabadie-s-307.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -106,12 +106,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig6",
+      "id": "magic-roundabout-by-kinder-2005_fig6",
       "name": "Паровозик",
       "name_en": "Train",
       "code": "S-308",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/6-f-train-s-308.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/6-f-train-s-308.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -123,12 +123,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig7",
+      "id": "magic-roundabout-by-kinder-2005_fig7",
       "name": "Солдат Сэм",
       "name_en": "Soldier Sam",
       "code": "S-301",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/7-f-soldier-sam-s-301.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/7-f-soldier-sam-s-301.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -140,12 +140,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig8",
+      "id": "magic-roundabout-by-kinder-2005_fig8",
       "name": "Флоренс",
       "name_en": "Florence / Margote",
       "code": "S-304",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/8-f-florence-margote-s-304.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/8-f-florence-margote-s-304.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -157,12 +157,12 @@
       "date_added": "2026-12-02"
     },
     {
-      "id": "the-magic-roundabout-by-kinder-2005_fig9",
+      "id": "magic-roundabout-by-kinder-2005_fig9",
       "name": "Эрминтруда",
       "name_en": "Ermintrude / Azalee",
       "code": "S-309",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/9-f-ermintrude-azalee-s-309.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/9-f-ermintrude-azalee-s-309.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -178,12 +178,12 @@
   "variants": [],
   "inserts": [
     {
-      "id": "the-magic-roundabout-by-kinder-2005_insert1",
+      "id": "magic-roundabout-by-kinder-2005_insert1",
       "name": "Вкладыш 1",
       "name_en": "Insert 1",
       "code": "",
       "code2": "",
-      "image": "images/series/kinder/the-magic-roundabout-by-kinder-2005/1-i.webp",
+      "image": "images/series/kinder/magic-roundabout-by-kinder-2005/1-i.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",

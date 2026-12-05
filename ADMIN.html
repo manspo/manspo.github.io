@@ -759,7 +759,7 @@ function addSingle() {
     if (!manufacturer) { alert('Выберите производителя'); return; }
     
     const code = document.getElementById('singleCode').value.trim();
-    const id = `${manufacturer}-single-${(code || Date.now()).toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+    const id = `${manufacturer}-single-${String(code || Date.now()).toLowerCase().replace(/[^a-z0-9]/g, '')}`;
     
     const item = {
         id: id,
@@ -1226,7 +1226,7 @@ function saveSingleEdit() {
     const code = document.getElementById('singleEditCode').value.trim();
 
     const updated = {
-        id: `${newManufacturer}-single-${(code || Date.now()).toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+        id: `${newManufacturer}-single-${String(code || Date.now()).toLowerCase().replace(/[^a-z0-9]/g, '')}`,
         code: code,
         code2: document.getElementById('singleEditCode2').value.trim(),
         name: nameRu,
