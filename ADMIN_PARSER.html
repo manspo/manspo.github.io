@@ -206,13 +206,11 @@ function parseFigureFilename(filename) {
   base = base.replace(/^OTHER_/, '');
 
   // ===== ИЗВЛЕКАЕМ КОДЫ (поддерживаем 1 или 2 кода) =====
-  // Формат: "Имя - Name = VC100 = VC100A" (второй код опционален)
   let code = '';
   let code2 = '';
   const codesMatch = base.match(/\s*=\s*(.+)$/);
   if (codesMatch) {
     const codesRaw = codesMatch[1].trim();
-    // Разбиваем оставшуюся часть по "=" (если есть второй код)
     const codesParts = codesRaw.split(/\s*=\s*/).map(s => s.trim()).filter(Boolean);
     code = codesParts[0] || '';
     code2 = codesParts[1] || '';
@@ -222,17 +220,22 @@ function parseFigureFilename(filename) {
   // нормализация разделителей: — (em), – (en), - (hyphen) с пробелами → " - "
   base = base.replace(/\s+[—–-]\s+/g, ' - ');
 
+  // ===== ЗАМЕНА @ НА / В ИМЕНАХ =====
+  function fixAt(s) {
+    return String(s || '').replace(/\s*@\s*/g, ' / ');
+  }
+
   if (base.includes(' - ')) {
     const parts = base.split(' - ');
-    const ru = parts[0].trim();
-    const en = parts.slice(1).join(' - ').trim();
+    const ru = fixAt(parts[0].trim());
+    const en = fixAt(parts.slice(1).join(' - ').trim());
     return { ru, en: titleCasePreservePrepositions(en), code, code2 };
   }
 
   if (/[а-яё]/i.test(base)) {
-    return { ru: base.trim(), en: '', code, code2 };
+    return { ru: fixAt(base.trim()), en: '', code, code2 };
   }
-  return { ru: '', en: titleCasePreservePrepositions(base.trim()), code, code2 };
+  return { ru: '', en: titleCasePreservePrepositions(fixAt(base.trim())), code, code2 };
 }
 
 function isInsertFile(filename) {
