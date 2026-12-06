@@ -54,6 +54,22 @@
     border-color: #b8d9f7;
     background: #f0f9ff;
   }
+
+  /* Бейдж kind в карточке серии */
+  .kind-badge {
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    padding:2px 8px;
+    border-radius:999px;
+    background:#ede9fe;
+    color:#5b21b6;
+    border:1px solid #c4b5fd;
+    margin-left:8px;
+    vertical-align:middle;
+  }
 </style>
 </head>
 <body>
@@ -65,6 +81,7 @@
     <p>📁 Перетащите сюда <strong>одну или несколько папок серий</strong></p>
     <p style="font-size:12px;color:#6b7280;margin-top:6px;">
       Формат имени папки: <code>Том и Джерри @ Tom and Jerry @ K-Artel @ 2008</code><br>
+      Двойная собака <code>@@</code> в названии превращается в <code>/</code><br>
       Служебные префиксы (строго верхний регистр): <code>EXTRA_</code>, <code>VARIANT_</code>, <code>OTHER_</code> — имена после них парсятся как <code>RU - EN</code><br>
       Вкладыши — файлы с <code>BPZ</code> в имени. Обложка — <code>cover.webp</code>.
     </p>
@@ -174,11 +191,27 @@ function plural(n, one, few, many) {
 }
 
 // ============================================================
+// ОПРЕДЕЛЕНИЕ KIND (maxi и т.п.)
+// ============================================================
+
+function detectKind(series) {
+  const ru = String(series.name_base || series.name || '').toLowerCase();
+  const en = String(series.name_en_base || series.name_en || '').toLowerCase();
+  // \b не работает с кириллицей — проверяем по границам вручную
+  const hasMaxiRu = /(^|[^а-яё])макси([^а-яё]|$)/i.test(ru);
+  const hasMaxiEn = /(^|[^a-z])maxi([^a-z]|$)/i.test(en);
+  if (hasMaxiRu || hasMaxiEn) return 'maxi';
+  return '';
+}
+
+// ============================================================
 // ПАРСИНГ ИМЕНИ ПАПКИ
 // ============================================================
 
 function parseFolderName(folderName) {
-  const parts = folderName.split('@').map(p => p.trim());
+  // @@ → / (до разделения по одиночному @)
+  const normalized = folderName.replace(/\s*@@\s*/g, ' / ');
+  const parts = normalized.split('@').map(p => p.trim());
   if (parts.length !== 4) {
     return { ok:false, parts, reason:`ожидалось 4 части через "@", найдено ${parts.length}` };
   }
@@ -206,11 +239,13 @@ function parseFigureFilename(filename) {
   base = base.replace(/^OTHER_/, '');
 
   // ===== ИЗВЛЕКАЕМ КОДЫ (поддерживаем 1 или 2 кода) =====
+  // Формат: "Имя - Name = VC100 = VC100A" (второй код опционален)
   let code = '';
   let code2 = '';
   const codesMatch = base.match(/\s*=\s*(.+)$/);
   if (codesMatch) {
     const codesRaw = codesMatch[1].trim();
+    // Разбиваем оставшуюся часть по "=" (если есть второй код)
     const codesParts = codesRaw.split(/\s*=\s*/).map(s => s.trim()).filter(Boolean);
     code = codesParts[0] || '';
     code2 = codesParts[1] || '';
@@ -535,7 +570,7 @@ function buildSeriesJSON(series) {
     cover: series.cover,
     description: series.description || '',
     description_en: series.description_en || '',
-    kind: '',
+    kind: detectKind(series),
     visible: true,
     fullSeriesForSale: false,
     fullSeriesAvito: '',
@@ -565,7 +600,7 @@ function buildIndexEntry(series) {
     year: series.year,
     manufacturer: series.manufacturer,
     cover: series.cover,
-    kind: '',
+    kind: detectKind(series),
     description: series.description || '',
     description_en: series.description_en || '',
     visible: true
@@ -620,6 +655,7 @@ function renderSeriesCard(s, si) {
   const errors = getSeriesErrors(s);
   const isError = errors.length > 0;
   const parse = s._parse;
+  const kindLabel = detectKind(s);
 
   const folderWarn = !parse.ok
     ? `<div class="warn">⚠️ Папка «${escapeHtml(s._folderName)}»: ${escapeHtml(parse.reason)}</div>`
@@ -634,11 +670,15 @@ function renderSeriesCard(s, si) {
     .map(([key, val]) => `<option value="${key}" ${s.manufacturer===key?'selected':''}>${escapeHtml(val.ru)} (${escapeHtml(val.en)})</option>`)
     .join('');
 
+  const kindBadge = kindLabel
+    ? `<span class="kind-badge">${escapeHtml(kindLabel)}</span>`
+    : '';
+
   return `
     <div class="card ${isError?'error-card':''}" data-si="${si}">
       ${folderWarn}${errBlock}
 
-      <h3>${isError ? '❌' : '✅'} ${escapeHtml(s.name || s._folderName)}</h3>
+      <h3>${isError ? '❌' : '✅'} ${escapeHtml(s.name || s._folderName)}${kindBadge}</h3>
 
       <div class="series-head">
         <div class="field grow"><label>Название (рус, база)</label>
@@ -753,7 +793,9 @@ function bindSeriesHandlers() {
     const h3 = card.querySelector('h3');
     if (h3) {
       const isError = getSeriesErrors(s).length > 0;
-      h3.textContent = `${isError ? '❌' : '✅'} ${s.name || s._folderName}`;
+      const kindLabel = detectKind(s);
+      const kindBadge = kindLabel ? `<span class="kind-badge">${escapeHtml(kindLabel)}</span>` : '';
+      h3.innerHTML = `${isError ? '❌' : '✅'} ${escapeHtml(s.name || s._folderName)}${kindBadge}`;
     }
 
     const validCount = seriesList.filter(isValidSeries).length;
