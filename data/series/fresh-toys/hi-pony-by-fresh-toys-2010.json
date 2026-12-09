@@ -1,10 +1,10 @@
 {
-  "id": "hi-pony-by-freshtoys-2010",
+  "id": "hi-pony-by-fresh-toys-2010",
   "name": "Привет, Пони! от Фреш Тойз",
   "name_en": "Hi, Pony! by Fresh Toys",
   "year": 2010,
-  "manufacturer": "freshtoys",
-  "cover": "images/series/freshtoys/hi-pony-by-freshtoys-2010/cover.webp",
+  "manufacturer": "fresh-toys",
+  "cover": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/cover.webp",
   "description": "Серия «Привет, Пони!», 2010 год.",
   "description_en": "\"Hi, Pony!\" series, 2010.",
   "kind": "",
@@ -21,12 +21,12 @@
   "fullSeriesDescription_en": "",
   "figures": [
     {
-      "id": "hi-pony-by-freshtoys-2010_fig1",
+      "id": "hi-pony-by-fresh-toys-2010_fig1",
       "name": "Алекс (Сиреневая Пони с Бело-Розовой Гривой)",
       "name_en": "Alex (lilac Pony with White and Pink Mane)",
       "code": "A7-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/1-f-alex-lilac-pony-with-white-and-pink-mane-a7-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/1-f-alex-lilac-pony-with-white-and-pink-mane-a7-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -38,12 +38,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig2",
+      "id": "hi-pony-by-fresh-toys-2010_fig2",
       "name": "Алиса (Светло-Розовая Пони с Жёлтой Гривой)",
       "name_en": "Alice (light Pink Pony with Yellow Mane)",
       "code": "A2-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/2-f-alice-light-pink-pony-with-yellow-mane-a2-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/2-f-alice-light-pink-pony-with-yellow-mane-a2-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -55,12 +55,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig3",
+      "id": "hi-pony-by-fresh-toys-2010_fig3",
       "name": "Бритни (Персиково-Оранжевая Пони с Малиновой Гривой)",
       "name_en": "Britney (peach-Orange Pony with Crimson Mane)",
       "code": "B4-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/3-f-britney-peach-orange-pony-with-crimson-mane-b4-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/3-f-britney-peach-orange-pony-with-crimson-mane-b4-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -72,12 +72,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig4",
+      "id": "hi-pony-by-fresh-toys-2010_fig4",
       "name": "Бэтти (Жёлтая Пони с Красной Гривой)",
       "name_en": "Betty (yellow Pony with Red Mane)",
       "code": "B8-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/4-f-betty-yellow-pony-with-red-mane-b8-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/4-f-betty-yellow-pony-with-red-mane-b8-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -89,12 +89,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig5",
+      "id": "hi-pony-by-fresh-toys-2010_fig5",
       "name": "Габриэла (Коричневая Пони с Тёмно-Коричневой Гривой)",
       "name_en": "Gabriela (brown Pony with Dark Brown Mane)",
       "code": "G6-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/5-f-gabriela-brown-pony-with-dark-brown-mane-g6-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/5-f-gabriela-brown-pony-with-dark-brown-mane-g6-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -106,12 +106,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig6",
+      "id": "hi-pony-by-fresh-toys-2010_fig6",
       "name": "Майя (Мятно-Зелёная Пони с Тёмно-Зелёной Гривой)",
       "name_en": "Maya (mint Green Pony with Dark Green Mane)",
       "code": "M1-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/6-f-maya-mint-green-pony-with-dark-green-mane-m1-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/6-f-maya-mint-green-pony-with-dark-green-mane-m1-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -123,12 +123,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig7",
+      "id": "hi-pony-by-fresh-toys-2010_fig7",
       "name": "Марина (Голубая Пони с Бирюзовой Гривой)",
       "name_en": "Marina (light Blue Pony with Turquoise Mane)",
       "code": "M5-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/7-f-marina-light-blue-pony-with-turquoise-mane-m5-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/7-f-marina-light-blue-pony-with-turquoise-mane-m5-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -140,12 +140,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "hi-pony-by-freshtoys-2010_fig8",
+      "id": "hi-pony-by-fresh-toys-2010_fig8",
       "name": "Элли (Белая Пони с Чёрно-Розовой Гривой)",
       "name_en": "Ellie (white Pony with Black and Pink Mane)",
       "code": "E3-Fresh Toys-2010",
       "code2": "",
-      "image": "images/series/freshtoys/hi-pony-by-freshtoys-2010/8-f-ellie-white-pony-with-black-and-pink-mane-e3-fresh-toys-2010.webp",
+      "image": "images/series/fresh-toys/hi-pony-by-fresh-toys-2010/8-f-ellie-white-pony-with-black-and-pink-mane-e3-fresh-toys-2010.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
