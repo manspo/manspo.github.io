@@ -127,17 +127,17 @@
     "manufacturer": "kinder",
     "cover": "images/series/kinder/penguins-musicians-by-kinder-2026/cover.webp",
     "kind": "",
-    "ownedFigures": 6,
+    "ownedFigures": 8,
     "ownedExtras": 0,
     "ownedVariants": 0,
     "ownedInserts": 0,
-    "totalOwned": 6,
+    "totalOwned": 8,
     "totalFigures": 8,
     "totalExtras": 0,
     "totalVariants": 0,
     "totalInserts": 0,
     "totalItems": 8,
-    "forSaleCount": 5
+    "forSaleCount": 6
   },
   {
     "id": "simpsons-by-kinder-2010",
@@ -187,17 +187,17 @@
     "manufacturer": "kinder",
     "cover": "images/series/kinder/playmobil-disney-by-kinder-2026/cover.webp",
     "kind": "",
-    "ownedFigures": 9,
+    "ownedFigures": 10,
     "ownedExtras": 0,
     "ownedVariants": 0,
     "ownedInserts": 0,
-    "totalOwned": 9,
+    "totalOwned": 10,
     "totalFigures": 18,
     "totalExtras": 0,
     "totalVariants": 0,
     "totalInserts": 0,
     "totalItems": 18,
-    "forSaleCount": 2
+    "forSaleCount": 3
   },
   {
     "id": "wrestling-2-by-dolci-preziosi-2006",

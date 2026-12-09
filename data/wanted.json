@@ -240,6 +240,22 @@
     "manufacturer": "kinder"
   },
   {
+    "series_id": "penguins-musicians-by-kinder-2026",
+    "series_name_ru": "Пингвины Музыканты от Киндер",
+    "series_name_en": "Penguins Musicians by Kinder",
+    "figure_id": "penguins-musicians-by-kinder-2026_fig6",
+    "type": "figure",
+    "name_ru": "Солист Рокки",
+    "name_en": "Lead singer Rocky",
+    "code": "VS353",
+    "wanted": true,
+    "code2": "",
+    "wanted2": false,
+    "image": "images/series/kinder/penguins-musicians-by-kinder-2026/6-f-lead-singer-rocky-vs353.webp",
+    "year": 2026,
+    "manufacturer": "kinder"
+  },
+  {
     "series_id": "hercules-by-nesquik-1997",
     "series_name_ru": "Геркулес от Несквик",
     "series_name_en": "Hercules by Nesquik",
