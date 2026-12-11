@@ -48,28 +48,12 @@
   .index-status { font-size:12px; color:#6b7280; margin-top:6px; }
   .index-status.ok { color:#065f46; }
   .index-status.err { color:#b91c1c; }
-  
-  /* Поле «Код 2» в карточке элемента */
-  .item .fields input.item-code2 {
-    border-color: #b8d9f7;
-    background: #f0f9ff;
-  }
-
-  /* Бейдж kind в карточке серии */
-  .kind-badge {
-    display:inline-block;
-    font-size:11px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:.5px;
-    padding:2px 8px;
-    border-radius:999px;
-    background:#ede9fe;
-    color:#5b21b6;
-    border:1px solid #c4b5fd;
-    margin-left:8px;
-    vertical-align:middle;
-  }
+  .item .fields input.item-code2 { border-color: #b8d9f7; background: #f0f9ff; }
+  .kind-badge { display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; padding:2px 8px; border-radius:999px; background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; margin-left:8px; vertical-align:middle; }
+  .field.id-field input { background:#fffbeb; border-color:#fcd34d; }
+  .field.id-field input:focus { border-color:#f59e0b; }
+  .id-hint { font-size:11px; color:#92400e; margin-top:2px; }
+  .id-hint.auto { color:#6b7280; }
 </style>
 </head>
 <body>
@@ -142,8 +126,10 @@ function stripManufacturerSuffix(name, manufText, kind) {
 function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function generateSeriesId(nameEnClean, manufacturerKey, year) {
+  // Берём только часть до первого " / " (бывший @@)
+  const beforeSlash = String(nameEnClean || '').split(/\s*\/\s*/)[0].trim();
   const manufEn = manufacturersData[manufacturerKey]?.en || '';
-  let base = stripManufacturerSuffix(nameEnClean || '', manufEn, 'en');
+  let base = stripManufacturerSuffix(beforeSlash, manufEn, 'en');
   const en = translit(base);
   const slug = slugify(en);
   const m = slugify(manufacturerKey || 'other');
@@ -157,7 +143,6 @@ function titleCasePreservePrepositions(text) {
     if (i > 0 && PREPOSITIONS.has(low)) return low;
     return w.split('-').map((part, j) => {
       if (j > 0 && PREPOSITIONS.has(part.toLowerCase())) return part.toLowerCase();
-      // сохраняем слова с аббревиатурами/капсом: UK, USA, McDonald, iPhone
       const upperCount = (part.match(/[A-ZА-ЯЁ]/g) || []).length;
       if (upperCount >= 2) return part;
       return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
@@ -197,7 +182,6 @@ function plural(n, one, few, many) {
 function detectKind(series) {
   const ru = String(series.name_base || series.name || '').toLowerCase();
   const en = String(series.name_en_base || series.name_en || '').toLowerCase();
-  // \b не работает с кириллицей — проверяем по границам вручную
   const hasMaxiRu = /(^|[^а-яё])макси([^а-яё]|$)/i.test(ru);
   const hasMaxiEn = /(^|[^a-z])maxi([^a-z]|$)/i.test(en);
   if (hasMaxiRu || hasMaxiEn) return 'maxi';
@@ -209,9 +193,18 @@ function detectKind(series) {
 // ============================================================
 
 function parseFolderName(folderName) {
-  // @@ → / (до разделения по одиночному @)
-  const normalized = folderName.replace(/\s*@@\s*/g, ' / ');
-  const parts = normalized.split('@').map(p => p.trim());
+  let s = folderName;
+
+  // @@@ → ":" (слитно)
+  s = s.replace(/@@@/g, ':');
+
+  // @@ с пробелами вокруг → " / " (с пробелами)
+  s = s.replace(/\s+@@\s+/g, ' / ');
+
+  // @@ слитно (без пробелов вокруг) → "/" (без пробелов)
+  s = s.replace(/@@/g, '/');
+
+  const parts = s.split('@').map(p => p.trim());
   if (parts.length !== 4) {
     return { ok:false, parts, reason:`ожидалось 4 части через "@", найдено ${parts.length}` };
   }
@@ -229,33 +222,24 @@ function parseFolderName(folderName) {
 
 function parseFigureFilename(filename) {
   let base = filename.replace(/\.[^.]+$/,'');
-
-  // отрезаем числовой префикс "1-f-", "2-i-"
   base = base.replace(/^\d+-[a-zа-я]-/i, '');
-
-  // отрезаем служебные префиксы (строго верхний регистр)
   base = base.replace(/^EXTRA_/, '');
   base = base.replace(/^VARIANT_/, '');
   base = base.replace(/^OTHER_/, '');
 
-  // ===== ИЗВЛЕКАЕМ КОДЫ (поддерживаем 1 или 2 кода) =====
-  // Формат: "Имя - Name = VC100 = VC100A" (второй код опционален)
   let code = '';
   let code2 = '';
   const codesMatch = base.match(/\s*=\s*(.+)$/);
   if (codesMatch) {
     const codesRaw = codesMatch[1].trim();
-    // Разбиваем оставшуюся часть по "=" (если есть второй код)
     const codesParts = codesRaw.split(/\s*=\s*/).map(s => s.trim()).filter(Boolean);
     code = codesParts[0] || '';
     code2 = codesParts[1] || '';
     base = base.slice(0, codesMatch.index).trim();
   }
 
-  // нормализация разделителей: — (em), – (en), - (hyphen) с пробелами → " - "
   base = base.replace(/\s+[—–-]\s+/g, ' - ');
 
-  // ===== ЗАМЕНА @ НА / В ИМЕНАХ =====
   function fixAt(s) {
     return String(s || '').replace(/\s*@\s*/g, ' / ');
   }
@@ -273,21 +257,10 @@ function parseFigureFilename(filename) {
   return { ru: '', en: titleCasePreservePrepositions(fixAt(base.trim())), code, code2 };
 }
 
-function isInsertFile(filename) {
-  return /BPZ/.test(filename);
-}
-
-function isExtraFile(filename) {
-  return /^EXTRA_/.test(filename);
-}
-
-function isVariantFile(filename) {
-  return /^VARIANT_/.test(filename);
-}
-
-function isOtherFile(filename) {
-  return /^OTHER_/.test(filename);
-}
+function isInsertFile(filename) { return /BPZ/.test(filename); }
+function isExtraFile(filename) { return /^EXTRA_/.test(filename); }
+function isVariantFile(filename) { return /^VARIANT_/.test(filename); }
+function isOtherFile(filename) { return /^OTHER_/.test(filename); }
 
 // ============================================================
 // ЧТЕНИЕ ПАПОК
@@ -316,6 +289,7 @@ async function handleFiles(fileList) {
       _parse: parsed,
       _manufacturerFound: !!manufacturerKey,
       _manufEnFromFolder: parsed.ok ? parsed.manufEn : '',
+      _idManual: false,
       id: '',
       name_base: parsed.ok ? parsed.nameRu : '',
       name_en_base: parsed.ok ? titleCasePreservePrepositions(parsed.nameEn) : '',
@@ -390,7 +364,6 @@ function reparseAllNames() {
   if (seriesList.length === 0) { alert('Список пуст — сначала загрузите папки.'); return; }
   if (!confirm('Перепарсить имена фигурок, допов, вариантов и прочего из имён файлов?\n\nТекущие name/name_en у этих элементов будут заменены.')) return;
 
-  // Проверяет, является ли значение "пустым" или fallback'ом (можно перезаписывать)
   function isPlaceholder(val, kind) {
     if (!val || !String(val).trim()) return true;
     const v = String(val).trim();
@@ -414,24 +387,10 @@ function reparseAllNames() {
       arr.forEach(item => {
         const names = parseFigureFilename(item._filename);
         let touched = false;
-
-        // name — обновляем только если пусто или fallback
-        if (names.ru && isPlaceholder(item.name, kind)) {
-          item.name = names.ru; touched = true;
-        }
-        // name_en — аналогично
-        if (names.en && isPlaceholder(item.name_en, kind)) {
-          item.name_en = names.en; touched = true;
-        }
-        // code — обновляем только если пусто
-        if (names.code && !item.code) {
-          item.code = names.code; touched = true;
-        }
-        // code2 — обновляем только если пусто
-        if (names.code2 && !item.code2) {
-          item.code2 = names.code2; touched = true;
-        }
-
+        if (names.ru && isPlaceholder(item.name, kind)) { item.name = names.ru; touched = true; }
+        if (names.en && isPlaceholder(item.name_en, kind)) { item.name_en = names.en; touched = true; }
+        if (names.code && !item.code) { item.code = names.code; touched = true; }
+        if (names.code2 && !item.code2) { item.code2 = names.code2; touched = true; }
         if (touched) changed++;
       });
     });
@@ -451,7 +410,10 @@ function recalcSeries(series) {
   const manufRu = manufacturersData[manufKey]?.ru || '';
   const manufEn = manufacturersData[manufKey]?.en || '';
 
-  series.id = generateSeriesId(series.name_en_base || series._folderName, manufKey || 'other', series.year);
+  // ID: ручной не перезаписываем
+  if (!series._idManual || !series.id) {
+    series.id = generateSeriesId(series.name_en_base || series._folderName, manufKey || 'other', series.year);
+  }
 
   const baseRuClean = stripManufacturerSuffix(series.name_base, manufRu, 'ru');
   const baseEnClean = stripManufacturerSuffix(series.name_en_base, manufEn, 'en');
@@ -519,12 +481,12 @@ function getSeriesErrors(series) {
   if (!series.year) errs.push('Пустой год');
   if (!series.manufacturer) errs.push(`Производитель не выбран${series._manufEnFromFolder ? ` (в папке: «${series._manufEnFromFolder}»)`:''}`);
   if (!series._coverFile) errs.push('cover.webp не найден');
+  if (!series.id) errs.push('Пустой ID серии');
 
-  // проверка неправильного регистра служебных префиксов
   const badPrefixFile = series._files.find(f => {
     const n = f.name;
-    if (/^(EXTRA_|VARIANT_|OTHER_)/.test(n)) return false; // корректный
-    return /^(extra|variant|other)_/i.test(n); // неправильный регистр
+    if (/^(EXTRA_|VARIANT_|OTHER_)/.test(n)) return false;
+    return /^(extra|variant|other)_/i.test(n);
   });
   if (badPrefixFile) {
     errs.push(`Файл «${badPrefixFile.name}»: служебный префикс должен быть в верхнем регистре (EXTRA_ / VARIANT_ / OTHER_)`);
@@ -674,6 +636,10 @@ function renderSeriesCard(s, si) {
     ? `<span class="kind-badge">${escapeHtml(kindLabel)}</span>`
     : '';
 
+  const idHint = s._idManual
+    ? `<div class="id-hint">✏️ Ручной ID (очистите поле, чтобы вернуться к авто)</div>`
+    : `<div class="id-hint auto">Авто-ID (можно изменить вручную)</div>`;
+
   return `
     <div class="card ${isError?'error-card':''}" data-si="${si}">
       ${folderWarn}${errBlock}
@@ -702,8 +668,10 @@ function renderSeriesCard(s, si) {
       </div>
 
       <div class="series-head">
-        <div class="field grow readonly"><label>ID серии</label>
-          <input type="text" value="${escapeHtml(s.id)}" readonly></div>
+        <div class="field grow id-field"><label>ID серии</label>
+          <input type="text" class="s-id" data-si="${si}" value="${escapeHtml(s.id)}">
+          ${idHint}
+        </div>
         <div class="field grow"><label>Описание (рус)</label>
           <input type="text" class="s-desc" data-si="${si}" value="${escapeHtml(s.description)}"></div>
         <div class="field grow"><label>Описание (англ)</label>
@@ -784,10 +752,17 @@ function bindSeriesHandlers() {
     if (readonlyInputs[0]) readonlyInputs[0].value = s.name || '';
     if (readonlyInputs[1]) readonlyInputs[1].value = s.name_en || '';
 
-    const descBlock = card.querySelector('.s-desc')?.closest('.series-head');
-    if (descBlock) {
-      const idField = descBlock.querySelector('.field.readonly input');
-      if (idField) idField.value = s.id;
+    const idInput = card.querySelector('.s-id');
+    if (idInput && document.activeElement !== idInput) idInput.value = s.id || '';
+    const idHint = card.querySelector('.id-hint');
+    if (idHint) {
+      if (s._idManual) {
+        idHint.className = 'id-hint';
+        idHint.textContent = '✏️ Ручной ID (очистите поле, чтобы вернуться к авто)';
+      } else {
+        idHint.className = 'id-hint auto';
+        idHint.textContent = 'Авто-ID (можно изменить вручную)';
+      }
     }
 
     const h3 = card.querySelector('h3');
@@ -834,6 +809,23 @@ function bindSeriesHandlers() {
     recalcSeries(seriesList[si]);
     refreshSeriesCardFields(si);
   }));
+
+  // === РЕДАКТИРОВАНИЕ ID ===
+  list.querySelectorAll('.s-id').forEach(inp => inp.addEventListener('input', function(){
+    const si = +this.dataset.si;
+    const s = seriesList[si];
+    const val = this.value.trim();
+    if (val) {
+      s._idManual = true;
+      s.id = val;
+    } else {
+      // Пусто → снова авто
+      s._idManual = false;
+      recalcSeries(s);
+    }
+    refreshSeriesCardFields(si);
+  }));
+
   list.querySelectorAll('.s-desc').forEach(inp => inp.addEventListener('input', function(){
     seriesList[+this.dataset.si].description = this.value;
   }));

@@ -1,10 +1,10 @@
 {
-  "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011",
+  "id": "smart-skunks-by-kinder-2011",
   "name": "Скунсы от Киндер",
   "name_en": "Smart Skunks - Dufte Typen Smarte Stinker by Kinder",
   "year": 2011,
   "manufacturer": "kinder",
-  "cover": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/cover.webp",
+  "cover": "images/series/kinder/smart-skunks-by-kinder-2011/cover.webp",
   "description": "Серия «Скунсы», 2011 год.",
   "description_en": "\"Smart Skunks - Dufte Typen Smarte Stinker\" series, 2011.",
   "kind": "",
@@ -21,12 +21,12 @@
   "fullSeriesDescription_en": "",
   "figures": [
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig1",
+      "id": "smart-skunks-by-kinder-2011_fig1",
       "name": "Вилли Весельчак",
       "name_en": "Willy Fun / Willy Was'nspaß",
       "code": "DC128",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/1-f-willy-fun-willy-wasnspa-dc128.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/1-f-willy-fun-willy-wasnspa-dc128.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -38,12 +38,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig2",
+      "id": "smart-skunks-by-kinder-2011_fig2",
       "name": "Дон Аромат",
       "name_en": "Don Fragrant / Don Dufte",
       "code": "DC132",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/2-f-don-fragrant-don-dufte-dc132.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/2-f-don-fragrant-don-dufte-dc132.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -55,12 +55,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig3",
+      "id": "smart-skunks-by-kinder-2011_fig3",
       "name": "Нелле Милашка",
       "name_en": "Nelle Cute / Nelle Niedlich",
       "code": "DC134",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/3-f-nelle-cute-nelle-niedlich-dc134.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/3-f-nelle-cute-nelle-niedlich-dc134.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -72,12 +72,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig4",
+      "id": "smart-skunks-by-kinder-2011_fig4",
       "name": "Ник Натурал",
       "name_en": "Nick Pure Nature / Nick Naturpur",
       "code": "DC136",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/4-f-nick-pure-nature-nick-naturpur-dc136.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/4-f-nick-pure-nature-nick-naturpur-dc136.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -89,12 +89,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig5",
+      "id": "smart-skunks-by-kinder-2011_fig5",
       "name": "Пьер Ура",
       "name_en": "Pierre Yippieyeah / Pierre Yippieyeah",
       "code": "DC130",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/5-f-pierre-yippieyeah-pierre-yippieyeah-dc130.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/5-f-pierre-yippieyeah-pierre-yippieyeah-dc130.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -106,12 +106,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig6",
+      "id": "smart-skunks-by-kinder-2011_fig6",
       "name": "Сэмми Мочалка",
       "name_en": "Sammy Sponge / Sammy Schwammdrüber",
       "code": "DC133",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/6-f-sammy-sponge-sammy-schwammdrber-dc133.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/6-f-sammy-sponge-sammy-schwammdrber-dc133.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -123,12 +123,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig7",
+      "id": "smart-skunks-by-kinder-2011_fig7",
       "name": "Фернанда Огненная",
       "name_en": "Fernanda Fiery / Fernanda Feurig",
       "code": "DC131",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/7-f-fernanda-fiery-fernanda-feurig-dc131.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/7-f-fernanda-fiery-fernanda-feurig-dc131.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -140,12 +140,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig8",
+      "id": "smart-skunks-by-kinder-2011_fig8",
       "name": "Фриц Шустрик",
       "name_en": "Fritz Quick / Fritz Fixwienix",
       "code": "DC135",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/8-f-fritz-quick-fritz-fixwienix-dc135.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/8-f-fritz-quick-fritz-fixwienix-dc135.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -157,12 +157,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_fig9",
+      "id": "smart-skunks-by-kinder-2011_fig9",
       "name": "Шорши Нюхач",
       "name_en": "Schorschi Sniff / Schorschi Schnüffelmal",
       "code": "DC129",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/9-f-schorschi-sniff-schorschi-schnffelmal-dc129.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/9-f-schorschi-sniff-schorschi-schnffelmal-dc129.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -178,12 +178,12 @@
   "variants": [],
   "inserts": [
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert1",
+      "id": "smart-skunks-by-kinder-2011_insert1",
       "name": "Вкладыш 1",
       "name_en": "Insert 1",
       "code": "",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/1-i.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/1-i.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -195,12 +195,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert2",
+      "id": "smart-skunks-by-kinder-2011_insert2",
       "name": "Вкладыш 2",
       "name_en": "Insert 2",
       "code": "DC128",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/2-i-dc128.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/2-i-dc128.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -212,12 +212,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert3",
+      "id": "smart-skunks-by-kinder-2011_insert3",
       "name": "Вкладыш 3",
       "name_en": "Insert 3",
       "code": "DC129",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/3-i-dc129.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/3-i-dc129.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -229,12 +229,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert4",
+      "id": "smart-skunks-by-kinder-2011_insert4",
       "name": "Вкладыш 4",
       "name_en": "Insert 4",
       "code": "DC130",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/4-i-dc130.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/4-i-dc130.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -246,12 +246,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert5",
+      "id": "smart-skunks-by-kinder-2011_insert5",
       "name": "Вкладыш 5",
       "name_en": "Insert 5",
       "code": "DC131",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/5-i-dc131.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/5-i-dc131.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -263,12 +263,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert6",
+      "id": "smart-skunks-by-kinder-2011_insert6",
       "name": "Вкладыш 6",
       "name_en": "Insert 6",
       "code": "DC132",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/6-i-dc132.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/6-i-dc132.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -280,12 +280,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert7",
+      "id": "smart-skunks-by-kinder-2011_insert7",
       "name": "Вкладыш 7",
       "name_en": "Insert 7",
       "code": "DC133",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/7-i-dc133.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/7-i-dc133.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -297,12 +297,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert8",
+      "id": "smart-skunks-by-kinder-2011_insert8",
       "name": "Вкладыш 8",
       "name_en": "Insert 8",
       "code": "DC134",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/8-i-dc134.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/8-i-dc134.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -314,12 +314,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert9",
+      "id": "smart-skunks-by-kinder-2011_insert9",
       "name": "Вкладыш 9",
       "name_en": "Insert 9",
       "code": "DC135",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/9-i-dc135.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/9-i-dc135.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -331,12 +331,12 @@
       "date_added": "2026-12-09"
     },
     {
-      "id": "smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011_insert10",
+      "id": "smart-skunks-by-kinder-2011_insert10",
       "name": "Вкладыш 10",
       "name_en": "Insert 10",
       "code": "DC136",
       "code2": "",
-      "image": "images/series/kinder/smart-skunks-dufte-typen-smarte-stinker-by-kinder-2011/10-i-dc136.webp",
+      "image": "images/series/kinder/smart-skunks-by-kinder-2011/10-i-dc136.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",

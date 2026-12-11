@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Редактор ID серий</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --text:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --err:#ef4444;
+    --warn:#f59e0b; --border:#334155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .spacer{flex:1}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;transition:.15s}
+  button:hover{background:#31415a}
+  button.primary{background:var(--accent);color:#0b1220;border-color:var(--accent);font-weight:600}
+  button.primary:hover{filter:brightness(1.1)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  #status{padding:8px 24px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--panel)}
+  #status.ok{color:var(--ok)} #status.err{color:var(--err)} #status.warn{color:var(--warn)}
+  main{padding:16px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:1000px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:300px}
+  .panel h2{font-size:14px;margin:0;padding:12px 16px;background:var(--panel2);border-bottom:1px solid var(--border);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .list{overflow:auto;flex:1;max-height:70vh}
+  .item{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;cursor:pointer}
+  .item:hover{background:var(--panel2)}
+  .item.active{background:#1d4ed833;border-left:3px solid var(--accent)}
+  .item .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--accent);word-break:break-all}
+  .item .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .item .badge{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+  .editor{padding:16px;display:flex;flex-direction:column;gap:12px}
+  .editor label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  .editor input{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  .editor input:focus{outline:none;border-color:var(--accent)}
+  .editor .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .editor .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--muted);line-height:1.5}
+  .empty{padding:24px;color:var(--muted);text-align:center}
+  .diff{background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗂️ Редактор ID серий</h1>
+  <div class="spacer"></div>
+  <button id="btnRestore" class="primary" disabled>🔁 Восстановить папку</button>
+  <button id="btnPick">📁 Выбрать корень проекта</button>
+  <button id="btnReload" disabled>↻ Перечитать</button>
+</header>
+<div id="status">Папка не выбрана.</div>
+
+<main>
+  <section class="panel">
+    <h2>Серии</h2>
+    <div id="seriesList" class="list"><div class="empty">Выберите корень проекта…</div></div>
+  </section>
+  <section class="panel">
+    <h2>Редактор ID</h2>
+    <div id="editor" class="editor"><div class="empty">Выберите серию слева</div></div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   IndexedDB — хранение FileSystemDirectoryHandle
+   ============================================================ */
+const DB_NAME = 'series-id-editor';
+const STORE   = 'handles';
+const KEY     = 'rootDir';
+
+function openDb(){
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => res(req.result);
+    req.onerror   = () => rej(req.error);
+  });
+}
+async function dbPut(key, value){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(value, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbGet(key){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const r = tx.objectStore(STORE).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror   = () => rej(r.error);
+  });
+}
+
+/* ============================================================
+   Состояние
+   ============================================================ */
+const state = {
+  rootHandle: null,
+  dataHandle: null,
+  imagesSeriesHandle: null,
+  indexHandle: null,
+  indexJson: null,
+  seriesEntries: [],
+  selected: null,
+  rememberedHandle: null
+};
+
+const $ = (s) => document.querySelector(s);
+const statusEl = $('#status');
+function setStatus(msg, kind=''){ statusEl.textContent = msg; statusEl.className = kind; }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============================================================
+   Восстановление хэндла из IndexedDB
+   ============================================================ */
+async function tryRestoreOnLoad(){
+  try{
+    const h = await dbGet(KEY);
+    if (!h) return;
+    state.rememberedHandle = h;
+    const perm = await h.queryPermission({ mode: 'readwrite' });
+    if (perm === 'granted'){
+      state.rootHandle = h;
+      $('#btnRestore').disabled = true;
+      setStatus('Папка восстановлена. Читаю…', 'warn');
+      await loadAll();
+      $('#btnReload').disabled = false;
+      return;
+    }
+    $('#btnRestore').disabled = false;
+    $('#btnRestore').textContent = '🔁 Восстановить папку (нужно разрешение)';
+    setStatus('Найдена сохранённая папка. Нажмите «Восстановить папку» и разрешите доступ.', 'warn');
+  }catch(e){ console.warn('restore failed', e); }
+}
+
+async function restoreRemembered(){
+  const h = state.rememberedHandle || await dbGet(KEY);
+  if (!h){ setStatus('Сохранённой папки нет. Выберите её вручную.', 'warn'); return; }
+  try{
+    const perm = await h.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted'){ setStatus('Доступ не разрешён.', 'err'); return; }
+    state.rootHandle = h;
+    $('#btnRestore').disabled = true;
+    setStatus('Читаю…', 'warn');
+    await loadAll();
+    $('#btnReload').disabled = false;
+  }catch(e){ setStatus('Ошибка восстановления: ' + e.message, 'err'); }
+}
+
+/* ============================================================
+   Выбор папки
+   ============================================================ */
+async function pickRootFolder(){
+  if (!window.showDirectoryPicker){ setStatus('Браузер не поддерживает File System Access API.', 'err'); return; }
+  try{
+    const dir = await window.showDirectoryPicker({
+      mode: 'readwrite',
+      id: 'manspo-project-root',
+      startIn: 'downloads'
+    });
+    state.rootHandle = dir;
+    try{ await dbPut(KEY, dir); }catch(e){ console.warn('dbPut failed', e); }
+    state.dataHandle = null; state.imagesSeriesHandle = null;
+    setStatus('Читаю структуру…', 'warn');
+    await loadAll();
+    $('#btnReload').disabled = false;
+    $('#btnRestore').disabled = true;
+  }catch(e){
+    if (e.name !== 'AbortError') setStatus('Ошибка: ' + e.message, 'err');
+  }
+}
+
+/* ============================================================
+   Утилиты ФС
+   ============================================================ */
+async function getDirSafe(parent, name){
+  try{ return await parent.getDirectoryHandle(name); }catch(e){ return null; }
+}
+async function readJsonFile(fh){ return JSON.parse(await (await fh.getFile()).text()); }
+
+/** Запись JSON через СВЕЖИЙ дескриптор, полученный от parentDir. */
+async function writeJsonFileByPath(parentDir, fileName, data){
+  const fh = await parentDir.getFileHandle(fileName, { create: true });
+  const w = await fh.createWritable();
+  await w.write(JSON.stringify(data, null, 2) + '\n');
+  await w.close();
+  return fh;
+}
+
+/* ============================================================
+   Чтение структуры
+   ============================================================ */
+async function loadAll(){
+  state.indexHandle = null; state.indexJson = null; state.seriesEntries = []; state.selected = null;
+
+  let dataHandle = await getDirSafe(state.rootHandle, 'data');
+  if (!dataHandle){
+    try{
+      await state.rootHandle.getFileHandle('index.json');
+      dataHandle = state.rootHandle;
+    }catch(e){ setStatus('Не найдена папка data/ или index.json в корне', 'err'); render(); return; }
+  }
+  state.dataHandle = dataHandle;
+
+  try{
+    state.indexHandle = await dataHandle.getFileHandle('index.json');
+    state.indexJson = await readJsonFile(state.indexHandle);
+  }catch(e){ setStatus('Не найден index.json: ' + e.message, 'err'); render(); return; }
+
+  try{
+    const seriesDir = await dataHandle.getDirectoryHandle('series');
+    for await (const [mfrName, mfrHandle] of seriesDir.entries()){
+      if (mfrHandle.kind !== 'directory') continue;
+      for await (const [fileName, fileHandle] of mfrHandle.entries()){
+        if (fileHandle.kind !== 'file' || !fileName.endsWith('.json')) continue;
+        try{
+          const json = await readJsonFile(fileHandle);
+          state.seriesEntries.push({ manufacturer: mfrName, fileName, fileHandle, json });
+        }catch(err){ console.warn('skip', mfrName, fileName, err); }
+      }
+    }
+  }catch(e){ setStatus('Не найдена series/: ' + e.message, 'err'); render(); return; }
+
+  const imagesRoot = await getDirSafe(state.rootHandle, 'images');
+  if (imagesRoot) state.imagesSeriesHandle = await getDirSafe(imagesRoot, 'series');
+  const imgsInfo = state.imagesSeriesHandle ? 'images/series/ найден' : 'images/series/ НЕ найден';
+
+  setStatus(`Готово. index.json: ${state.indexJson.length} | серий: ${state.seriesEntries.length} | ${imgsInfo}`, 'ok');
+  render();
+}
+
+/* ============================================================
+   Рендер списка
+   ============================================================ */
+function render(){
+  const listEl = $('#seriesList');
+  const byId = new Map(state.seriesEntries.map(s => [s.json.id, s]));
+  const items = state.indexJson.map(entry => ({ entry, series: byId.get(entry.id) }));
+  if (!items.length){ listEl.innerHTML = '<div class="empty">Нет записей</div>'; return; }
+
+  listEl.innerHTML = items.map(({entry, series}) => {
+    const active = state.selected && state.selected.id === entry.id;
+    return `
+      <div class="item ${active?'active':''}" data-id="${esc(entry.id)}">
+        <div style="flex:1;min-width:0">
+          <div class="id">${esc(entry.id)}</div>
+          <div class="meta">${esc(entry.name || entry.name_en || '—')} ${entry.year?`· ${entry.year}`:''} ${entry.manufacturer?`· ${entry.manufacturer}`:''}</div>
+        </div>
+        <span class="badge">${series ? '📄 '+esc(series.fileName) : '⚠️ нет файла'}</span>
+      </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => selectById(el.dataset.id)));
+  renderEditor();
+}
+
+function selectById(id){
+  const entry = state.indexJson.find(e => e.id === id);
+  const series = state.seriesEntries.find(s => s.json.id === id);
+  state.selected = { id, entry, series };
+  render();
+}
+
+/* ============================================================
+   Замена ID в JSON
+   ============================================================ */
+const PATH_FIELDS = new Set(['cover','image','avito','fullSeriesAvito','video','url']);
+
+function replacePathSegment(path, oldId, newId){
+  if (!path || !path.includes(oldId)) return path;
+  return path.split('/').map(seg => {
+    if (seg === oldId) return newId;
+    if (seg.startsWith(oldId + '.')) return newId + seg.slice(oldId.length);
+    return seg;
+  }).join('/');
+}
+
+function replaceIdEverywhere(obj, oldId, newId){
+  if (Array.isArray(obj)){ for (const it of obj) replaceIdEverywhere(it, oldId, newId); return obj; }
+  if (obj && typeof obj === 'object'){
+    for (const key of Object.keys(obj)){
+      const val = obj[key];
+      if (typeof val === 'string'){
+        if (key === 'id' || key === 'parentFigureId'){
+          if (val === oldId) obj[key] = newId;
+          else if (val.startsWith(oldId + '_')) obj[key] = newId + val.slice(oldId.length);
+        }
+        if (PATH_FIELDS.has(key)) obj[key] = replacePathSegment(val, oldId, newId);
+      } else replaceIdEverywhere(val, oldId, newId);
+    }
+  }
+  return obj;
+}
+
+function computeNewIndexJson(indexJson, oldId, newId){
+  const copy = JSON.parse(JSON.stringify(indexJson));
+  for (const entry of copy){
+    if (entry.id === oldId) entry.id = newId;
+    if (typeof entry.cover === 'string') entry.cover = replacePathSegment(entry.cover, oldId, newId);
+  }
+  return copy;
+}
+function computeNewSeriesJson(seriesJson, oldId, newId){
+  const copy = JSON.parse(JSON.stringify(seriesJson));
+  replaceIdEverywhere(copy, oldId, newId);
+  return copy;
+}
+
+/* ============================================================
+   Переименование файла серии через create+delete
+   ============================================================ */
+async function renameSeriesFile(mfrName, oldName, newName, content){
+  const seriesRoot = await state.dataHandle.getDirectoryHandle('series');
+  const mfrDir = await seriesRoot.getDirectoryHandle(mfrName);
+
+  const newFh = await mfrDir.getFileHandle(newName, { create: true });
+  const w = await newFh.createWritable();
+  await w.write(JSON.stringify(content, null, 2) + '\n');
+  await w.close();
+
+  if (oldName !== newName){
+    try{ await mfrDir.removeEntry(oldName); }
+    catch(e){ console.warn('Не удалось удалить старый файл серии:', e.message); }
+  }
+  return newFh;
+}
+
+/* ============================================================
+   Работа с папками изображений — ТОЛЬКО ПО ИМЕНАМ,
+   без хранения дескрипторов между шагами
+   ============================================================ */
+async function listDirNames(dirHandle){
+  const names = [];
+  for await (const [name] of dirHandle.entries()) names.push(name);
+  return names;
+}
+
+async function isFileEntry(dir, name){
+  try { await dir.getFileHandle(name); return true; } catch(_){ return false; }
+}
+
+async function copyFileByName(srcDir, name, dstDir){
+  const srcFh = await srcDir.getFileHandle(name);
+  const file = await srcFh.getFile();
+  const dstFh = await dstDir.getFileHandle(name, { create: true });
+  const w = await dstFh.createWritable();
+  await w.write(file);
+  await w.close();
+}
+
+/**
+ * Рекурсивное копирование srcParent/srcName -> dstParent/dstName.
+ * На каждом шаге дескрипторы пересоздаются от родителей, чтобы избежать
+ * "state had changed since it was read from disk".
+ */
+async function copyDirRecursive(srcParent, srcName, dstParent, dstName){
+  const srcDir = await srcParent.getDirectoryHandle(srcName);
+  const dstDir = await dstParent.getDirectoryHandle(dstName, { create: true });
+  const names = await listDirNames(srcDir);
+
+  for (const name of names){
+    const freshSrcDir = await srcParent.getDirectoryHandle(srcName);
+    const freshDstDir = await dstParent.getDirectoryHandle(dstName, { create: true });
+
+    if (await isFileEntry(freshSrcDir, name)){
+      await copyFileByName(freshSrcDir, name, freshDstDir);
+    } else {
+      await copyDirRecursive(freshSrcDir, name, freshDstDir, name);
+    }
+  }
+}
+
+async function removeDirRecursive(parent, name){
+  const dir = await parent.getDirectoryHandle(name);
+  const names = await listDirNames(dir);
+  for (const child of names){
+    if (await isFileEntry(dir, child)){
+      await dir.removeEntry(child);
+    } else {
+      await removeDirRecursive(dir, child);
+    }
+  }
+  await parent.removeEntry(name, { recursive: true });
+}
+
+async function renameImagesDir(mfr, oldId, newId){
+  const imagesRoot = await getDirSafe(state.rootHandle, 'images');
+  if (!imagesRoot) return {ok:false, reason:'images/ не найден'};
+  const seriesImgRoot = await getDirSafe(imagesRoot, 'series');
+  if (!seriesImgRoot) return {ok:false, reason:'images/series/ не найден'};
+  const mfrDir = await getDirSafe(seriesImgRoot, mfr);
+  if (!mfrDir) return {ok:false, reason:`images/series/${mfr}/ не найден`};
+
+  if (!await getDirSafe(mfrDir, oldId)) return {ok:false, reason:`${oldId}/ не найден`};
+  if (await getDirSafe(mfrDir, newId)) return {ok:false, reason:`${newId}/ уже существует`};
+
+  await mfrDir.getDirectoryHandle(newId, { create: true });
+
+  try {
+    await copyDirRecursive(mfrDir, oldId, mfrDir, newId);
+  } catch(e) {
+    try { await removeDirRecursive(mfrDir, newId); } catch(_){}
+    throw e;
+  }
+
+  await mfrDir.removeEntry(oldId, { recursive: true });
+  return {ok:true};
+}
+
+async function renameImagesDirWithRetry(mfr, oldId, newId, maxRetries = 3){
+  let lastErr;
+  for (let i = 0; i <= maxRetries; i++){
+    try { return await renameImagesDir(mfr, oldId, newId); }
+    catch(e){
+      lastErr = e;
+      console.warn(`renameImagesDir попытка ${i+1}/${maxRetries+1}: ${e.message}`);
+      await new Promise(r => setTimeout(r, 300 * (i+1)));
+    }
+  }
+  throw lastErr;
+}
+
+/* ============================================================
+   Редактор
+   ============================================================ */
+function renderEditor(){
+  const box = $('#editor');
+  if (!state.selected || !state.selected.entry){ box.innerHTML = '<div class="empty">Выберите серию слева</div>'; return; }
+  const { entry, series } = state.selected;
+  const imgRoot = state.imagesSeriesHandle ? 'images/series' : '(images/series не найден)';
+
+  box.innerHTML = `
+    <div><label>Текущий ID</label><input id="newId" value="${esc(entry.id)}" spellcheck="false" /></div>
+    <div class="row">
+      <div><label>Имя (ru)</label><input id="nameRu" value="${esc(entry.name||'')}" spellcheck="false" /></div>
+      <div><label>Имя (en)</label><input id="nameEn" value="${esc(entry.name_en||'')}" spellcheck="false" /></div>
+    </div>
+    <div>
+      <label>Файл серии</label>
+      <div class="hint">${series ? `data/series/${esc(series.manufacturer)}/${esc(series.fileName)}` : '⚠️ не найден'}</div>
+    </div>
+    <div>
+      <label>Папка изображений</label>
+      <div class="hint">${imgRoot}/${esc(series?.manufacturer||'?')}/${esc(entry.id)}/</div>
+    </div>
+    <div class="actions">
+      <button id="btnApply" class="primary" ${!series?'disabled':''}>💾 Применить ID</button>
+      <button id="btnPreview">👁 Предпросмотр</button>
+    </div>
+    <div id="preview"></div>
+  `;
+  $('#btnPreview').addEventListener('click', previewChanges);
+  $('#btnApply').addEventListener('click', applyIdChange);
+}
+
+function previewChanges(){
+  const newId = $('#newId').value.trim();
+  const oldId = state.selected.entry.id;
+  const box = $('#preview');
+  if (!newId || newId === oldId){
+    box.innerHTML = `<div class="diff">${!newId?'ID пуст':'ID не изменился'}</div>`;
+    return;
+  }
+  const newIndex = computeNewIndexJson(state.indexJson, oldId, newId);
+  const newSeries = state.selected.series ? computeNewSeriesJson(state.selected.series.json, oldId, newId) : null;
+  const lines = [];
+  const o = state.selected.entry, n = newIndex.find(e => e.id === newId);
+  if (o.id !== n.id) lines.push(`index.id: ${o.id} → ${n.id}`);
+  if (o.cover !== n.cover) lines.push(`index.cover:\n  ${o.cover}\n  → ${n.cover}`);
+  if (newSeries && state.selected.series.json.cover !== newSeries.cover)
+    lines.push(`series.cover:\n  ${state.selected.series.json.cover}\n  → ${newSeries.cover}`);
+  if (state.selected.series){
+    lines.push(`series file: ${state.selected.series.fileName} → ${oldId}.json === ${state.selected.series.fileName} ? ${newId}.json : без переименования`);
+    lines.push(`images dir: ${state.imagesSeriesHandle?'images/series':'?'}/${state.selected.series.manufacturer}/${oldId}/ → .../${newId}/`);
+  }
+  box.innerHTML = `<div class="diff">${lines.length?esc(lines.join('\n\n')):'Нет изменений'}</div>`;
+}
+
+/* ============================================================
+   Применение изменений
+   ============================================================ */
+async function applyIdChange(){
+  const newId = $('#newId').value.trim();
+  const oldId = state.selected.entry.id;
+  if (!newId || newId === oldId) return;
+  const series = state.selected.series;
+  const btn = $('#btnApply'); btn.disabled = true; btn.textContent = 'Сохранение…';
+  setStatus('Сохраняю…', 'warn');
+  const warnings = [];
+
+  try{
+    /* 1. index.json */
+    const newIndex = computeNewIndexJson(state.indexJson, oldId, newId);
+    await writeJsonFileByPath(state.dataHandle, 'index.json', newIndex);
+    state.indexJson = newIndex;
+
+    if (series){
+      /* 2. содержимое файла серии */
+      const newSeries = computeNewSeriesJson(series.json, oldId, newId);
+
+      /* 3. переименование файла серии */
+      const oldFileName = series.fileName;
+      const newFileName = (oldFileName === oldId + '.json') ? newId + '.json' : oldFileName;
+      try{
+        const freshHandle = await renameSeriesFile(series.manufacturer, oldFileName, newFileName, newSeries);
+        series.fileHandle = freshHandle;
+        series.fileName = newFileName;
+        series.json = newSeries;
+      }catch(e){
+        warnings.push('файл серии: ' + e.message);
+        try{
+          const seriesRoot = await state.dataHandle.getDirectoryHandle('series');
+          const mfrDir = await seriesRoot.getDirectoryHandle(series.manufacturer);
+          await writeJsonFileByPath(mfrDir, oldFileName, newSeries);
+          series.json = newSeries;
+        }catch(e2){
+          warnings.push('перезапись файла серии: ' + e2.message);
+        }
+      }
+
+      /* 4. переименование папки изображений (с retry) */
+      try{
+        setStatus('Переименовываю папку изображений…', 'warn');
+        const r = await renameImagesDirWithRetry(series.manufacturer, oldId, newId);
+        if (!r.ok) warnings.push('изображения: ' + r.reason);
+      }catch(e){
+        warnings.push('изображения: ' + e.message);
+      }
+    }
+
+    state.selected = { id: newId, entry: { ...state.selected.entry, id: newId }, series };
+    if (warnings.length) setStatus(`ID изменён (${oldId} → ${newId}). Предупреждения: ${warnings.join('; ')}`, 'warn');
+    else setStatus(`Готово: ${oldId} → ${newId}`, 'ok');
+    render();
+  }catch(e){
+    console.error(e);
+    setStatus('Ошибка: ' + e.message, 'err');
+    btn.disabled = false; btn.textContent = '💾 Применить ID';
+  }
+}
+
+/* ============================================================
+   Кнопки
+   ============================================================ */
+$('#btnPick').addEventListener('click', pickRootFolder);
+$('#btnRestore').addEventListener('click', restoreRemembered);
+$('#btnReload').addEventListener('click', async () => {
+  if (!state.rootHandle) return;
+  setStatus('Перечитываю…', 'warn');
+  await loadAll();
+});
+
+tryRestoreOnLoad();
+</script>
+</body>
+</html>
