@@ -1418,12 +1418,28 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
 }
 
+function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
 function generateSeriesId(nameEn, year) {
-    let clean = nameEn.toLowerCase()
+    // берём только часть до первого "/" или ":" (бывшие @@ / @@@)
+    let beforeSep = String(nameEn || '').split(/\s*[\/:]\s*/)[0].trim();
+
+    // отрезаем хвост " by <Manufacturer>" (если есть)
+    const manufKey = document.getElementById('manufacturer')?.value
+                  || document.getElementById('editManufacturer')?.value
+                  || '';
+    const manufEn = manufacturersData[manufKey]?.en || '';
+    if (manufEn) {
+        const re = new RegExp(`\\s+by\\s+${escapeRegExp(manufEn)}\\s*$`, 'i');
+        beforeSep = beforeSep.replace(re, '').trim();
+    }
+
+    // транслит + slug
+    let clean = beforeSep.toLowerCase()
         .replace(/[^a-zа-яё0-9\s-]/g, '')
         .trim()
         .replace(/\s+/g, '-');
-    
+
     const map = {
         'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e',
         'ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m',
@@ -1433,8 +1449,16 @@ function generateSeriesId(nameEn, year) {
     };
     clean = clean.split('').map(ch => map[ch] || ch).join('');
     clean = clean.replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
-    
-    if (year) clean = `${clean}-${year}`;
+
+    // формат как в PARSER: {slug}-by-{manufacturer}-{year}
+    const manufSlug = (manufKey || 'other')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'other';
+
+    if (year) clean = `${clean}-by-${manufSlug}-${year}`;
+    else clean = `${clean}-by-${manufSlug}`;
+
     return clean || 'unknown';
 }
 

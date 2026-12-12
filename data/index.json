@@ -1392,12 +1392,12 @@
     "visible": true
   },
   {
-    "id": "shrek-2-by-zweifal-2004",
+    "id": "shrek-2-by-zweifel-by-barilla-2004",
     "name": "Шрек 2 от Цвайфал",
-    "name_en": "Shrek 2 by Zweifal",
+    "name_en": "Shrek 2 by zweifel",
     "year": 2004,
-    "manufacturer": "zweifal",
-    "cover": "images/series/zweifal/shrek-2-by-zweifal-2004/cover.webp",
+    "manufacturer": "zweifel",
+    "cover": "images/series/zweifel/shrek-2-by-zweifel-by-barilla-2004/cover.webp",
     "kind": "",
     "description": "Серия «Шрек 2», 2004 год.",
     "description_en": "\"Shrek 2\" series, 2004.",
@@ -3528,12 +3528,12 @@
     "visible": true
   },
   {
-    "id": "jungle-book-2-by-zweifal-2003",
+    "id": "jungle-book-2-by-zweifel-2003",
     "name": "Книга Джунглей 2 от Цвайфал",
-    "name_en": "Jungle Book 2 by Zweifal",
+    "name_en": "Jungle Book 2 by zweifel",
     "year": 2003,
-    "manufacturer": "zweifal",
-    "cover": "images/series/zweifal/jungle-book-2-by-zweifal-2003/cover.webp",
+    "manufacturer": "zweifel",
+    "cover": "images/series/zweifel/jungle-book-2-by-zweifel-2003/cover.webp",
     "kind": "",
     "description": "Серия по 2 части одноименного мультфильма",
     "description_en": "Series based on part 2 of the cartoon of the same name",
@@ -3604,11 +3604,11 @@
     "name": "Симсала Гримм от Цвайфал",
     "name_en": "Simsala Grimm by Zweifel",
     "year": 1999,
-    "manufacturer": "zweifal",
-    "cover": "images/series/zweifal/simsala-grimm-by-zweifel-1999/cover.webp",
+    "manufacturer": "zweifel",
+    "cover": "images/series/zweifel/simsala-grimm-by-zweifel-1999/cover.webp",
     "kind": "",
     "description": "Волшебная и очень красивая серия от Цвайфал по одноименному мульфильму",
-    "description_en": "A magical and very beautiful series from Zweifal based on the cartoon of the same name",
+    "description_en": "A magical and very beautiful series from zweifel based on the cartoon of the same name",
     "visible": true
   },
   {
