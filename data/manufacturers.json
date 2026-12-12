@@ -198,5 +198,17 @@
   "kuchenmeister-scholler": {
     "ru": "КухенМайстер / Шёллер",
     "en": "KuchenMeister / Schöller"
+  },
+  "m-production": {
+    "ru": "М-Продакшн",
+    "en": "M-Production"
+  },
+  "borgmann-ravensberger": {
+    "ru": "Боргман — Равенсбергер",
+    "en": "Borgmann - Ravensberger"
+  },
+  "onken": {
+    "ru": "Онкен",
+    "en": "Onken"
   }
  }

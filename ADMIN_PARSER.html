@@ -126,10 +126,10 @@ function stripManufacturerSuffix(name, manufText, kind) {
 function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function generateSeriesId(nameEnClean, manufacturerKey, year) {
-  // Берём только часть до первого " / " (бывший @@)
-  const beforeSlash = String(nameEnClean || '').split(/\s*\/\s*/)[0].trim();
+  // берём только часть до первого "/" или ":" (это бывшие @@ / @@@)
+  const beforeSep = String(nameEnClean || '').split(/\s*[\/:]\s*/)[0].trim();
   const manufEn = manufacturersData[manufacturerKey]?.en || '';
-  let base = stripManufacturerSuffix(beforeSlash, manufEn, 'en');
+  let base = stripManufacturerSuffix(beforeSep, manufEn, 'en');
   const en = translit(base);
   const slug = slugify(en);
   const m = slugify(manufacturerKey || 'other');
@@ -222,27 +222,42 @@ function parseFolderName(folderName) {
 
 function parseFigureFilename(filename) {
   let base = filename.replace(/\.[^.]+$/,'');
+
+  // отрезаем числовой префикс "1-f-", "2-i-"
   base = base.replace(/^\d+-[a-zа-я]-/i, '');
+
+  // отрезаем служебные префиксы (строго верхний регистр)
   base = base.replace(/^EXTRA_/, '');
   base = base.replace(/^VARIANT_/, '');
   base = base.replace(/^OTHER_/, '');
 
+  // ===== ЗАМЕНА @ (единая логика для имён и кодов) =====
+  // @@@ → ":", @@ с пробелами → " / ", @@ слитно → "/", одиночный @ → " / "
+  function fixAt(s) {
+    let out = String(s || '');
+    out = out.replace(/@@@/g, ':');
+    out = out.replace(/\s+@@\s+/g, ' / ');
+    out = out.replace(/@@/g, '/');
+    out = out.replace(/\s*@\s*/g, ' / ');
+    return out;
+  }
+
+  // ===== ИЗВЛЕКАЕМ КОДЫ (поддерживаем 1 или 2 кода) =====
+  // Формат: "Имя - Name = VC100 = VC100A" (второй код опционален)
   let code = '';
   let code2 = '';
   const codesMatch = base.match(/\s*=\s*(.+)$/);
   if (codesMatch) {
     const codesRaw = codesMatch[1].trim();
+    // Разбиваем оставшуюся часть по "=" (если есть второй код)
     const codesParts = codesRaw.split(/\s*=\s*/).map(s => s.trim()).filter(Boolean);
-    code = codesParts[0] || '';
-    code2 = codesParts[1] || '';
+    code  = fixAt(codesParts[0] || '');
+    code2 = fixAt(codesParts[1] || '');
     base = base.slice(0, codesMatch.index).trim();
   }
 
+  // нормализация разделителей: — (em), – (en), - (hyphen) с пробелами → " - "
   base = base.replace(/\s+[—–-]\s+/g, ' - ');
-
-  function fixAt(s) {
-    return String(s || '').replace(/\s*@\s*/g, ' / ');
-  }
 
   if (base.includes(' - ')) {
     const parts = base.split(' - ');
