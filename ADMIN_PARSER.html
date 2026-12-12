@@ -126,8 +126,8 @@ function stripManufacturerSuffix(name, manufText, kind) {
 function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function generateSeriesId(nameEnClean, manufacturerKey, year) {
-  // берём только часть до первого "/" или ":" (это бывшие @@ / @@@)
-  const beforeSep = String(nameEnClean || '').split(/\s*[\/:]\s*/)[0].trim();
+  // обрезаем ТОЛЬКО по " / " (бывший @@); двоеточие не режет
+  const beforeSep = String(nameEnClean || '').split(/\s*\/\s*/)[0].trim();
   const manufEn = manufacturersData[manufacturerKey]?.en || '';
   let base = stripManufacturerSuffix(beforeSep, manufEn, 'en');
   const en = translit(base);
