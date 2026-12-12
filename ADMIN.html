@@ -1421,8 +1421,8 @@ function escapeHtml(str) {
 function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function generateSeriesId(nameEn, year) {
-    // берём только часть до первого "/" или ":" (бывшие @@ / @@@)
-    let beforeSep = String(nameEn || '').split(/\s*[\/:]\s*/)[0].trim();
+    // обрезаем ТОЛЬКО по " / " (бывший @@); двоеточие не режет
+    let beforeSep = String(nameEn || '').split(/\s*\/\s*/)[0].trim();
 
     // отрезаем хвост " by <Manufacturer>" (если есть)
     const manufKey = document.getElementById('manufacturer')?.value
