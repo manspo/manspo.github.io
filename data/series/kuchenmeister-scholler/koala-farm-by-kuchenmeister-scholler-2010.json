@@ -1,10 +1,10 @@
 {
-  "id": "koala-by-kuchenmeister-scholler-2010",
+  "id": "koala-farm-by-kuchenmeister-scholler-2010",
   "name": "Коалы: Ферма от КухенМайстер / Шёллер",
   "name_en": "Koala: Farm / Koala : Bauernhof by KuchenMeister / Schöller",
   "year": 2010,
   "manufacturer": "kuchenmeister-scholler",
-  "cover": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/cover.webp",
+  "cover": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/cover.webp",
   "description": "Серия «Коалы: Ферма», 2010 год.",
   "description_en": "\"Koala: Farm / Koala : Bauernhof\" series, 2010.",
   "kind": "",
@@ -21,12 +21,12 @@
   "fullSeriesDescription_en": "",
   "figures": [
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig1",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig1",
       "name": "Антон Яблочный Пирог",
       "name_en": "Anton Applepie",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/1-f-anton-applepie.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/1-f-anton-applepie.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -38,12 +38,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig2",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig2",
       "name": "Арно Наковальня",
       "name_en": "Arno Anvil / Arno Amboss",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/2-f-arno-anvil-arno-amboss.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/2-f-arno-anvil-arno-amboss.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -55,12 +55,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig3",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig3",
       "name": "Дорис Дирндл",
       "name_en": "Doris Dirndl",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/3-f-doris-dirndl.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/3-f-doris-dirndl.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -72,12 +72,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig4",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig4",
       "name": "Кнут Без Сил",
       "name_en": "Knut Weakling / Knut Kraftlos",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/4-f-knut-weakling-knut-kraftlos.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/4-f-knut-weakling-knut-kraftlos.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -89,12 +89,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig5",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig5",
       "name": "Лилли Милашка",
       "name_en": "Lilli Lovely / Lilli Lieblich",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/5-f-lilli-lovely-lilli-lieblich.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/5-f-lilli-lovely-lilli-lieblich.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -106,12 +106,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig6",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig6",
       "name": "Пастух Хайни",
       "name_en": "Shepherd Heini / Hirten-Heini",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/6-f-shepherd-heini-hirten-heini.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/6-f-shepherd-heini-hirten-heini.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -123,12 +123,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig7",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig7",
       "name": "Феликс Лентяй",
       "name_en": "Felix Lazybones / Felix Faulpelz",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/7-f-felix-lazybones-felix-faulpelz.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/7-f-felix-lazybones-felix-faulpelz.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -140,12 +140,12 @@
       "date_added": "2026-12-12"
     },
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_fig8",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_fig8",
       "name": "Хайди Курочка",
       "name_en": "Heidi Hen / Heidi Huhn",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/8-f-heidi-hen-heidi-huhn.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/8-f-heidi-hen-heidi-huhn.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
@@ -161,12 +161,12 @@
   "variants": [],
   "inserts": [
     {
-      "id": "koala-by-kuchenmeister-scholler-2010_insert1",
+      "id": "koala-farm-by-kuchenmeister-scholler-2010_insert1",
       "name": "Вкладыш 1",
       "name_en": "Insert 1",
       "code": "",
       "code2": "",
-      "image": "images/series/kuchenmeister-scholler/koala-by-kuchenmeister-scholler-2010/1-i.webp",
+      "image": "images/series/kuchenmeister-scholler/koala-farm-by-kuchenmeister-scholler-2010/1-i.webp",
       "owned": false,
       "forsale": false,
       "forsale_date": "",
