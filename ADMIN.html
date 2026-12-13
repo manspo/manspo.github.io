@@ -1425,9 +1425,13 @@ function generateSeriesId(nameEn, year) {
     let beforeSep = String(nameEn || '').split(/\s*\/\s*/)[0].trim();
 
     // отрезаем хвост " by <Manufacturer>" (если есть)
-    const manufKey = document.getElementById('manufacturer')?.value
-                  || document.getElementById('editManufacturer')?.value
-                  || '';
+    // если открыта форма редактирования — берём производителя из неё,
+    // иначе — из формы добавления
+    const editFormEl = document.getElementById('editForm');
+    const isEditMode = editFormEl && editFormEl.style.display !== 'none';
+    const manufKey = (isEditMode
+        ? document.getElementById('editManufacturer')?.value
+        : document.getElementById('manufacturer')?.value) || '';
     const manufEn = manufacturersData[manufKey]?.en || '';
     if (manufEn) {
         const re = new RegExp(`\\s+by\\s+${escapeRegExp(manufEn)}\\s*$`, 'i');
