@@ -4404,13 +4404,13 @@
     "visible": true
   },
   {
-    "id": "mickey-mouse-and-friends-giant-by-kinder-2024",
-    "name": "Микки Маус и друзья (Гигант) от Киндер",
-    "name_en": "Mickey Mouse and Friends (Giant) by Kinder",
+    "id": "mickey-mouse-and-friends-maxi-by-kinder-2024",
+    "name": "Микки Маус и Друзья Макси от Киндер",
+    "name_en": "Mickey Mouse and Friends Maxi by Kinder",
     "year": 2024,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/mickey-mouse-and-friends-giant-by-kinder-2024/cover.webp",
-    "kind": "giant",
+    "cover": "images/series/kinder/mickey-mouse-and-friends-maxi-by-kinder-2024/cover.webp",
+    "kind": "brios",
     "description": "Гигантская серия про Микки и его друзей",
     "description_en": "A giant series about Mickey and his friends",
     "visible": true
@@ -4500,13 +4500,13 @@
     "visible": true
   },
   {
-    "id": "frozen-giant-by-kinder-2026",
-    "name": "Холодное Сердце (Гигант) от Киндер",
-    "name_en": "Frozen Giant by Kinder",
+    "id": "frozen-maxi-by-kinder-2026",
+    "name": "Холодное Сердце Макси от Киндер",
+    "name_en": "Frozen Maxi by Kinder",
     "year": 2026,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/frozen-giant-by-kinder-2026/cover.webp",
-    "kind": "giant",
+    "cover": "images/series/kinder/frozen-maxi-by-kinder-2026/cover.webp",
+    "kind": "maxi",
     "description": "Макси версия Холодного сердца",
     "description_en": "Maxi version of Frozen by Disney",
     "visible": true
@@ -4752,13 +4752,13 @@
     "visible": true
   },
   {
-    "id": "astronauts-2-giant-by-kinder-2024",
-    "name": "Астронавты 2 (Гигант) от Киндер ",
-    "name_en": "Astronauts 2 (Giant) by Kinder",
+    "id": "astronauts-2-maxi-by-kinder-2024",
+    "name": "Астронавты 2 Макси от Киндер ",
+    "name_en": "Astronauts 2 Maxi by Kinder",
     "year": 2024,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/astronauts-2-giant-by-kinder-2024/cover.webp",
-    "kind": "giant",
+    "cover": "images/series/kinder/astronauts-2-maxi-by-kinder-2024/cover.webp",
+    "kind": "maxi",
     "description": "Серия посвященная астронавтам",
     "description_en": "Series dedicated to astronauts",
     "visible": true
@@ -4776,13 +4776,13 @@
     "visible": true
   },
   {
-    "id": "girls-travelers-2-giant-by-kinder-2024",
-    "name": "Девочки-путешественницы 2 (Гигант) от Киндер",
-    "name_en": "Girls Travelers 2 (Giant) by Kinder",
+    "id": "girls-travelers-2-maxi-by-kinder-2024",
+    "name": "Девочки-Путешественницы 2 Макси от Киндер",
+    "name_en": "Girls Travelers 2 Maxi by Kinder",
     "year": 2024,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/girls-travelers-2-giant-by-kinder-2024/cover.webp",
-    "kind": "giant",
+    "cover": "images/series/kinder/girls-travelers-2-maxi-by-kinder-2024/cover.webp",
+    "kind": "maxi",
     "description": "Более крупная серия с теми же фигурками из Макси",
     "description_en": "Larger series with the same figures from Maxi",
     "visible": true
@@ -4800,13 +4800,13 @@
     "visible": true
   },
   {
-    "id": "disney-princesses-giant-by-kinder-2024",
-    "name": "Принцессы Дисней (Гигант) от Киндер",
-    "name_en": "Disney princesses (Giant) by Kinder",
+    "id": "disney-princesses-maxi-by-kinder-2024",
+    "name": "Принцессы Дисней Макси от Киндер",
+    "name_en": "Disney Princesses Maxi by Kinder",
     "year": 2024,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/disney-princesses-giant-by-kinder-2024/cover.webp",
-    "kind": "giant",
+    "cover": "images/series/kinder/disney-princesses-maxi-by-kinder-2024/cover.webp",
+    "kind": "maxi",
     "description": "Гигантская серия посвященная 3 принцессам Дисней",
     "description_en": "A giant series dedicated to 3 Disney princesses",
     "visible": true
@@ -5208,13 +5208,13 @@
     "visible": true
   },
   {
-    "id": "star-wars-giant-by-kinder-2025",
-    "name": "Звездные Войны Гигант от Киндер",
-    "name_en": "Star Wars Giant by Kinder",
+    "id": "star-wars-maxi-by-kinder-2025",
+    "name": "Звездные Войны Макси от Киндер",
+    "name_en": "Star Wars Maxi by Kinder",
     "year": 2025,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/star-wars-giant-by-kinder-2025/VTF14.webp",
-    "kind": "giant",
+    "cover": "images/series/kinder/star-wars-maxi-by-kinder-2025/VTF14.webp",
+    "kind": "maxi",
     "description": "Гигантские фигурки по Звездным Войнам.",
     "description_en": "Giant Star Wars figures.",
     "visible": true

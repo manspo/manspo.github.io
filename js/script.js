@@ -1542,7 +1542,7 @@ function initKindFilters(containerId, currentKind, onKindChange) {
     { value: '', label_ru: 'Обычные', label_en: 'Regular' },
     { value: 'joy', label_ru: 'Джой', label_en: 'Joy' },
     { value: 'maxi', label_ru: 'Макси', label_en: 'Maxi' },
-    { value: 'giant', label_ru: 'Гигант', label_en: 'Giant' }
+    { value: 'brioss', label_ru: 'Бриос', label_en: 'Brioss' }
   ];
   
   const currentLang = localStorage.getItem("lang") || "ru";
