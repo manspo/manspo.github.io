@@ -1,5 +1,65 @@
 [
   {
+    "id": "snow-white-and-the-seven-dwarfs-by-albert-heijn-2009",
+    "name": "Белоснежка и 7 Гномов от Преджел",
+    "name_en": "Snow White and the Seven Dwarfs / Sneeuwwitje En De 7 Dwergen by Альберт Хейн",
+    "year": 2009,
+    "manufacturer": "albert-heijn",
+    "cover": "images/series/albert-heijn/snow-white-and-the-seven-dwarfs-by-albert-heijn-2009/cover.webp",
+    "kind": "",
+    "description": "Серия «Белоснежка и 7 Гномов», 2009 год.",
+    "description_en": "\"Snow White and the Seven Dwarfs / Sneeuwwitje En De 7 Dwergen\" series, 2009.",
+    "visible": true
+  },
+  {
+    "id": "adventurers-of-sinbad-by-kinder-2004",
+    "name": "Синдбад от Киндер",
+    "name_en": "Adventurers of Sinbad / Gli Avventurosi Di Sinbad by Kinder",
+    "year": 2004,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/adventurers-of-sinbad-by-kinder-2004/cover.webp",
+    "kind": "brioss",
+    "description": "Серия «Синдбад», 2004 год.",
+    "description_en": "\"Adventurers of Sinbad / Gli Avventurosi Di Sinbad\" series, 2004.",
+    "visible": true
+  },
+  {
+    "id": "pallastrike-by-kinder-2008",
+    "name": "Палластрайк от Киндер",
+    "name_en": "Pallastrike by Kinder",
+    "year": 2008,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/pallastrike-by-kinder-2008/cover.webp",
+    "kind": "brioss",
+    "description": "Серия «Палластрайк», 2008 год.",
+    "description_en": "\"Pallastrike\" series, 2008.",
+    "visible": true
+  },
+  {
+    "id": "say-hello-by-kinder-2010",
+    "name": "Скажи Привет от Киндер",
+    "name_en": "Say Hello by Kinder",
+    "year": 2010,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/say-hello-by-kinder-2010/cover.webp",
+    "kind": "regular",
+    "description": "Серия «Скажи Привет», 2010 год.",
+    "description_en": "\"Say Hello\" series, 2010.",
+    "visible": true
+  },
+  {
+    "id": "lampaclima-by-kinder-2006",
+    "name": "Лампаклима от Киндер",
+    "name_en": "Lampaclima / I Lampaclima by Kinder",
+    "year": 2006,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/lampaclima-by-kinder-2006/cover.webp",
+    "kind": "brioss",
+    "description": "Серия «Лампаклима», 2006 год.",
+    "description_en": "\"Lampaclima / I Lampaclima\" series, 2006.",
+    "visible": true
+  },
+  {
     "id": "roteos-by-kinder-2004",
     "name": "Ротео от Киндер",
     "name_en": "Roteos / I Roteo by Kinder",
