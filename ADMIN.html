@@ -3264,7 +3264,8 @@ function generateCollectionData(seriesList) {
         const ownedExtras = s.extras?.filter(e => e.owned).length || 0;
         const ownedVariants = s.variants?.filter(v => v.owned).length || 0;
         const ownedInserts = s.inserts?.filter(i => i.owned).length || 0;
-        const totalOwned = ownedFigures + ownedExtras + ownedVariants + ownedInserts;
+        // В «Моей коллекции» учитываем только фигурки, допы и варианты (без вкладышей)
+        const totalOwned = ownedFigures + ownedExtras + ownedVariants;
         
         if (totalOwned === 0) return;
         
@@ -3272,7 +3273,8 @@ function generateCollectionData(seriesList) {
         const totalExtras = s.extras?.length || 0;
         const totalVariants = s.variants?.length || 0;
         const totalInserts = s.inserts?.length || 0;
-        const totalItems = totalFigures + totalExtras + totalVariants + totalInserts;
+        // В «Моей коллекции» общее количество — без вкладышей
+        const totalItems = totalFigures + totalExtras + totalVariants;
         
         const forSaleCount = 
             (s.figures?.filter(f => f.forsale).length || 0) +
