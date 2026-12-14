@@ -2185,9 +2185,35 @@ async function initMyCollection() {
 const totalOwnedFiguresSpan = document.getElementById('totalOwnedFigures');
 const totalOwnedSeriesSpan = document.getElementById('totalOwnedSeries');
 
-// Считаем общие показатели по ВСЕЙ коллекции (без учёта фильтров)
-const allOwned = allSeries.reduce((sum, s) => sum + (s.totalOwned || 0), 0);
-const allTotal = allSeries.reduce((sum, s) => sum + (s.totalItems || 0), 0);
+// ===== ПОДСЧЁТ ТОЛЬКО ПО ФИГУРКАМ, ДОПАМ И ВАРИАНТАМ =====
+// Вкладыши (inserts) и прочее (other) НЕ учитываются
+let allOwned = 0, allTotal = 0;
+let sumOwnedFigs = 0, sumTotalFigs = 0;
+let sumOwnedExtras = 0, sumTotalExtras = 0;
+let sumOwnedVariants = 0, sumTotalVariants = 0;
+
+allSeries.forEach(s => {
+  const fOwned = s.ownedFigures || 0;
+  const fTotal = s.totalFigures || 0;
+  const eOwned = s.ownedExtras || 0;
+  const eTotal = s.totalExtras || 0;
+  const vOwned = s.ownedVariants || 0;
+  const vTotal = s.totalVariants || 0;
+
+  sumOwnedFigs += fOwned;       sumTotalFigs += fTotal;
+  sumOwnedExtras += eOwned;     sumTotalExtras += eTotal;
+  sumOwnedVariants += vOwned;   sumTotalVariants += vTotal;
+
+  const currentOwned = fOwned + eOwned + vOwned;
+  const currentTotal = fTotal + eTotal + vTotal;
+
+  // Сохраняем правильные цифры прямо в объект серии
+  s.calculatedOwned = currentOwned;
+  s.calculatedTotal = currentTotal;
+
+  allOwned += currentOwned;
+  allTotal += currentTotal;
+});
 
 if (totalOwnedFiguresSpan) {
   totalOwnedFiguresSpan.textContent = allOwned;
@@ -2196,7 +2222,7 @@ if (totalOwnedSeriesSpan) {
   totalOwnedSeriesSpan.textContent = allSeries.length;
 }
 
-// ===== ПРОГРЕСС-БАР =====
+// ===== ПРОГРЕСС-БАР (общий, без вкладышей) =====
 const progressFill = document.getElementById('progressFill');
 const progressPercent = document.getElementById('progressPercent');
 const progressOwned = document.getElementById('progressOwned');
@@ -2207,10 +2233,28 @@ if (progressFill) {
   const percent = allTotal > 0 ? Math.round((allOwned / allTotal) * 100) : 0;
 
   progressFill.style.width = percent + '%';
-  if (progressPercent) progressPercent.textContent = percent + '%';
+  if (progressPercent) progressPercent.textContent = allTotal > 0 ? percent + '%' : '—';
   if (progressOwned) progressOwned.textContent = allOwned;
   if (progressMissing) progressMissing.textContent = missing;
 }
+
+// ===== МИНИ-ПРОГРЕССЫ ПО ТИПАМ =====
+function setTypeProgress(type, owned, total) {
+  const row = document.querySelector(`.type-progress-row[data-type="${type}"]`);
+  if (!row) return;
+  if (!total) { row.style.display = 'none'; return; }
+  row.style.display = '';
+  const pct = Math.round((owned / total) * 100);
+  const fill = document.getElementById(`${type}ProgressFill`);
+  const count = document.getElementById(`${type}ProgressCount`);
+  const percentEl = document.getElementById(`${type}ProgressPercent`);
+  if (fill) fill.style.width = pct + '%';
+  if (count) count.textContent = `${owned} / ${total}`;
+  if (percentEl) percentEl.textContent = pct + '%';
+}
+setTypeProgress('figures', sumOwnedFigs, sumTotalFigs);
+setTypeProgress('extras', sumOwnedExtras, sumTotalExtras);
+setTypeProgress('variants', sumOwnedVariants, sumTotalVariants);
 
       
       grid.innerHTML = "";
@@ -2222,15 +2266,23 @@ if (progressFill) {
       
       list.forEach(s => {
         const a = document.createElement("a");
-        a.href = `series.html?id=${s.id}#collection`;
+        a.href = `collection-series.html?id=${s.id}`;
         a.className = "catalog-card collection-card";
         const name = currentLang === 'en' && s.name_en ? s.name_en : s.name;
         const manufacturerName = manufacturers[s.manufacturer]?.[currentLang] || s.manufacturer;
         
         const collectionText = currentLang === 'ru' 
-          ? `В коллекции: ${s.totalOwned} шт. из ${s.totalItems}` 
-          : `In collection: ${s.totalOwned} pcs of ${s.totalItems}`;
+          ? `В коллекции: ${s.calculatedOwned} шт. из ${s.calculatedTotal}` 
+          : `In collection: ${s.calculatedOwned} pcs of ${s.calculatedTotal}`;
         
+        // Проверка на полный сбор (100%)
+        const isComplete = s.calculatedTotal > 0 && s.calculatedOwned === s.calculatedTotal;
+        
+        // ДОБАВЛЯЕМ КЛАСС is-complete ДЛЯ ЗОЛОТОЙ ОБВОДКИ
+        if (isComplete) {
+          a.classList.add('is-complete');
+        }
+
         const imageUrl = s.cover ? `${BASE_URL}/${s.cover}` : 'images/placeholder.svg';
         
         a.innerHTML = `
@@ -2239,7 +2291,10 @@ if (progressFill) {
             <h3>${escapeHtml(name)}</h3>
             <div class="year">${escapeHtml(s.year)} · ${escapeHtml(manufacturerName)}</div>
             <div class="collection-stats">${escapeHtml(collectionText)}</div>
-            ${s.forSaleCount > 0 ? `<div class="forsale-count">💰 ${currentLang === 'ru' ? 'Есть в продаже' : 'For sale'}</div>` : ''}
+            
+            <div class="forsale-wrapper">
+              ${s.forSaleCount > 0 ? `<div class="forsale-count">💰 ${currentLang === 'ru' ? 'Есть в продаже' : 'For sale'}</div>` : `<div class="forsale-count forsale-placeholder">&nbsp;</div>`}
+            </div>
           </div>
         `;
         grid.appendChild(a);
@@ -5690,6 +5745,236 @@ async function initSingleFigure() {
   }
 }
 
+// ===== СТРАНИЦА «МОЙ СБОР» (collection-series.html) =====
+async function initCollectionSeries() {
+  const container = document.getElementById('collectionSeriesContainer');
+  if (!container) return;
+
+  const currentLang = localStorage.getItem('lang') || 'ru';
+  const seriesId = new URLSearchParams(location.search).get('id');
+
+  if (!seriesId) {
+    container.innerHTML = `<p class="error-message">${currentLang === 'ru' ? 'Серия не указана' : 'Series not specified'}</p>`;
+    return;
+  }
+
+  try {
+    const series = await loadSeriesById(seriesId);
+    if (!series || series.visible === false) {
+      container.innerHTML = `<p class="error-message">${currentLang === 'ru' ? 'Серия не найдена' : 'Series not found'}</p>`;
+      return;
+    }
+
+    const manufacturers = await loadManufacturers();
+    const manufacturerName = manufacturers[series.manufacturer]?.[currentLang] || series.manufacturer;
+    const name = currentLang === 'en' && series.name_en ? series.name_en : series.name;
+    const coverUrl = series.cover ? `${BASE_URL}/${series.cover}` : 'images/placeholder.svg';
+
+    // ===== 1. СНАЧАЛА СЧИТАЕМ ВСЁ =====
+    function countGroup(items) {
+      let owned1 = 0, total1 = 0, owned2 = 0, total2 = 0;
+      (items || []).forEach(it => {
+        total1 += 1;
+        if (it.owned === true) owned1 += 1;
+        if (it.code2) {
+          total2 += 1;
+          if (it.owned2 === true) owned2 += 1;
+        }
+      });
+      return { owned1, total1, owned2, total2 };
+    }
+
+    const figs = countGroup(series.figures);
+    const exts = countGroup(series.extras);
+    const vars = countGroup(series.variants);
+
+    const owned1All = figs.owned1 + exts.owned1 + vars.owned1;
+    const total1All = figs.total1 + exts.total1 + vars.total1;
+    const owned2All = figs.owned2 + exts.owned2 + vars.owned2;
+    const total2All = figs.total2 + exts.total2 + vars.total2;
+
+    const ownedAll = owned1All + owned2All;
+    const totalAll = total1All + total2All;
+    const percentAll = totalAll > 0 ? Math.round((ownedAll / totalAll) * 100) : 0;
+    const missingAll = Math.max(0, totalAll - ownedAll);
+    
+    // Флаг полного сбора
+    const isCompleteAll = totalAll > 0 && ownedAll === totalAll;
+
+    // ===== 2. ОБНОВЛЯЕМ ПРЕВЬЮ (OG-ТЕГИ) =====
+    document.title = `${name} — Мой сбор — Капсула`;
+    
+    function setMeta(property, content) {
+      let el = document.querySelector(`meta[property="${property}"]`) || document.querySelector(`meta[name="${property}"]`);
+      if (el) el.setAttribute('content', content);
+    }
+    
+    const previewTitle = currentLang === 'ru' ? `Мой сбор: ${name}` : `My collection: ${name}`;
+    const previewDesc = currentLang === 'ru' 
+      ? `Мой прогресс по серии ${name} (${series.year}). Собрано ${ownedAll} из ${totalAll} элементов.`
+      : `My progress for ${name} (${series.year}). Collected ${ownedAll} of ${totalAll} items.`;
+    
+    setMeta('og:title', previewTitle);
+    setMeta('og:description', previewDesc);
+    setMeta('og:image', coverUrl);
+    setMeta('twitter:title', previewTitle);
+    setMeta('twitter:description', previewDesc);
+    setMeta('twitter:image', coverUrl);
+
+    // ===== 3. РЕНДЕР =====
+    let html = `
+      <div class="cs-header">
+        <img class="cs-header-cover" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(name)}" onerror="this.src='images/placeholder.svg'">
+        <div class="cs-header-info">
+          <h2>${escapeHtml(name)}</h2>
+          ${isCompleteAll ? `<div class="complete-badge-large">🏆 ${currentLang === 'ru' ? 'Серия полностью собрана!' : 'Series fully collected!'}</div>` : ''}
+          <div class="cs-header-meta">
+            <a href="catalog.html?year=${escapeHtml(series.year)}" class="series-year-link">${escapeHtml(series.year)}</a>
+            <a href="catalog.html?manufacturer=${escapeHtml(series.manufacturer)}" class="series-manufacturer-link">${escapeHtml(manufacturerName)}</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // ===== ОБЩИЙ ПРОГРЕСС =====
+    if (totalAll > 0) {
+      html += `
+        <div class="cs-overall">
+          <div class="cs-overall-label">
+            <span>${currentLang === 'ru' ? 'Прогресс серии' : 'Series progress'}</span>
+            <span>${percentAll}%</span>
+          </div>
+          <div class="cs-overall-bar">
+            <div class="cs-overall-fill" style="width:${percentAll}%"></div>
+          </div>
+          <div class="cs-overall-stats">
+            <span>✅ ${currentLang === 'ru' ? 'Собрано' : 'Collected'}: ${ownedAll}</span>
+            <span>❌ ${currentLang === 'ru' ? 'Осталось' : 'Missing'}: ${missingAll}</span>
+            <span>📦 ${currentLang === 'ru' ? 'Всего' : 'Total'}: ${totalAll}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ===== МИНИ-ПРОГРЕССЫ ПО ТИПАМ (код 1) =====
+    function buildTypeRows(g, e, v) {
+      const rows = [
+        { type: 'figures',  label: currentLang === 'ru' ? 'Фигурки'  : 'Figures',  owned: g.owned1, total: g.total1, icon: '📦' },
+        { type: 'extras',   label: currentLang === 'ru' ? 'Допы'     : 'Extras',   owned: e.owned1, total: e.total1, icon: '🎁' },
+        { type: 'variants', label: currentLang === 'ru' ? 'Варианты' : 'Variants', owned: v.owned1, total: v.total1, icon: '🎲' }
+      ].filter(r => r.total > 0);
+      if (rows.length === 0) return '';
+      return rows.map(r => {
+        const pct = Math.round((r.owned / r.total) * 100);
+        return `
+          <div class="type-progress-row" data-type="${r.type}">
+            <span class="type-progress-label">${r.icon} ${escapeHtml(r.label)}</span>
+            <div class="type-progress-bar"><div class="type-progress-fill" style="width:${pct}%"></div></div>
+            <span class="type-progress-count">${r.owned} / ${r.total}</span>
+            <span class="type-progress-percent">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const typeRowsHtml = buildTypeRows(figs, exts, vars);
+    if (typeRowsHtml) {
+      html += `<div class="cs-types"><div class="type-progress-list">${typeRowsHtml}</div></div>`;
+    }
+
+    // ===== ОТДЕЛЬНЫЙ БЛОК ПО КОДУ 2 =====
+    if (total2All > 0) {
+      const code2Rows = buildTypeRows(
+        { owned1: figs.owned2, total1: figs.total2 },
+        { owned1: exts.owned2, total1: exts.total2 },
+        { owned1: vars.owned2, total1: vars.total2 }
+      );
+      if (code2Rows) {
+        html += `
+          <div class="cs-code2">
+            <h3 class="cs-code2-title">🔁 ${currentLang === 'ru' ? 'Второй код' : 'Second code'}</h3>
+            <div class="type-progress-list">${code2Rows}</div>
+          </div>
+        `;
+      }
+    }
+
+    // ===== ВСЕ ПОЗИЦИИ С ПОДСВЕТКОЙ =====
+    function buildItemChip(item, codeValue, isOwned, isCode2) {
+      const itemName = currentLang === 'en' && item.name_en ? item.name_en : (item.name || '');
+      const code = codeValue || '';
+      const cls = isOwned ? 'cs-item--owned' : 'cs-item--missing';
+      const cls2 = isCode2 ? ' cs-item--code2' : '';
+      const imgUrl = item.image ? `${BASE_URL}/${item.image}` : 'images/placeholder.svg';
+      
+      return `
+        <div class="cs-item ${cls}${cls2}">
+          <img src="${imgUrl}" class="cs-item-thumb" loading="lazy" onerror="this.src='images/placeholder.svg'">
+          <div class="cs-item-info">
+            <div class="cs-item-name">${escapeHtml(itemName)}</div>
+            ${code ? `<div class="cs-item-code">${escapeHtml(code)}</div>` : ''}
+          </div>
+          <div class="cs-item-status">${isOwned ? '✅' : '❌'}</div>
+        </div>
+      `;
+    }
+
+    function buildItemsGroup(items, typeLabel) {
+      if (!items || items.length === 0) return '';
+      const rows = [];
+      
+      items.forEach(it => {
+        // Добавляем строку для первого кода
+        rows.push(buildItemChip(it, it.code, it.owned === true, false));
+        
+        // Если есть второй код, добавляем отдельную строку под ним
+        if (it.code2) {
+          rows.push(buildItemChip(it, it.code2, it.owned2 === true, true));
+        }
+      });
+      
+      if (rows.length === 0) return '';
+      
+      return `
+        <div class="cs-items-group">
+          <div class="cs-items-group-title">${escapeHtml(typeLabel)}</div>
+          <div class="cs-items-list-vertical">${rows.join('')}</div>
+        </div>
+      `;
+    }
+
+    const groupsHtml = [
+      buildItemsGroup(series.figures,  currentLang === 'ru' ? 'Фигурки'  : 'Figures'),
+      buildItemsGroup(series.extras,   currentLang === 'ru' ? 'Допы'     : 'Extras'),
+      buildItemsGroup(series.variants, currentLang === 'ru' ? 'Варианты' : 'Variants')
+    ].join('');
+
+    if (groupsHtml) {
+      html += `
+        <div class="cs-items">
+          <h3 class="cs-items-title">${currentLang === 'ru' ? 'Все позиции' : 'All items'}</h3>
+          ${groupsHtml}
+        </div>
+      `;
+    }
+
+    // ===== КНОПКА НА ПОЛНУЮ СТРАНИЦУ =====
+    html += `
+      <div class="cs-actions">
+        <a href="series.html?id=${encodeURIComponent(series.id)}" class="cs-full-link">
+          ${currentLang === 'ru' ? 'Открыть полную страницу серии' : 'Open full series page'} →
+        </a>
+      </div>
+    `;
+
+    container.innerHTML = html;
+    applyTranslations();
+  } catch (error) {
+    console.error('Ошибка загрузки моего сбора:', error);
+    container.innerHTML = `<p class="error-message">❌ ${currentLang === 'ru' ? 'Ошибка загрузки' : 'Loading error'}</p>`;
+  }
+}
+
 // ===== СТРАНИЦА ХРОНОЛОГИИ =====
 async function initTimeline() {
   const container = document.getElementById('timelineContainer');
@@ -5910,6 +6195,8 @@ async function runInit() {
       initLot();
     } else if (filename === 'mycollection.html') {
       initMyCollection();
+    } else if (filename === 'collection-series.html') {
+      initCollectionSeries();
     } else if (filename === 'forsale.html') {
       initForSale();
     } else if (filename === 'wanted.html') {

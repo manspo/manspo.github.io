@@ -62,7 +62,7 @@
   <h1 data-i18n="my_collections">Мои коллекции</h1>
   </div>
   
-<div class="stats-cards">
+<div class="stats-cards centered-stats">
   <div class="stat-card-simple">
     <div class="stat-number" id="totalOwnedFigures">0</div>
     <div class="stat-label" data-i18n="figures">Фигурки</div>
@@ -84,6 +84,28 @@
   <div class="collection-progress-stats">
     <span>✅ <span id="progressOwned">0</span> <span data-i18n="pieces">шт.</span></span>
     <span>❌ <span id="progressMissing">0</span> <span data-i18n="pieces">шт.</span></span>
+  </div>
+</div>
+
+<!-- Мини-прогрессы по типам (без вкладышей и прочего) -->
+<div class="type-progress-list" id="typeProgressList">
+  <div class="type-progress-row" data-type="figures">
+    <span class="type-progress-label">📦 <span data-i18n="figures">Фигурки</span></span>
+    <div class="type-progress-bar"><div class="type-progress-fill" id="figuresProgressFill"></div></div>
+    <span class="type-progress-count" id="figuresProgressCount">0 / 0</span>
+    <span class="type-progress-percent" id="figuresProgressPercent">0%</span>
+  </div>
+  <div class="type-progress-row" data-type="extras">
+    <span class="type-progress-label">🎁 <span data-i18n="extras">Допы</span></span>
+    <div class="type-progress-bar"><div class="type-progress-fill" id="extrasProgressFill"></div></div>
+    <span class="type-progress-count" id="extrasProgressCount">0 / 0</span>
+    <span class="type-progress-percent" id="extrasProgressPercent">0%</span>
+  </div>
+  <div class="type-progress-row" data-type="variants">
+    <span class="type-progress-label">🎲 <span data-i18n="variants">Варианты</span></span>
+    <div class="type-progress-bar"><div class="type-progress-fill" id="variantsProgressFill"></div></div>
+    <span class="type-progress-count" id="variantsProgressCount">0 / 0</span>
+    <span class="type-progress-percent" id="variantsProgressPercent">0%</span>
   </div>
 </div>
 
