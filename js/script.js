@@ -2182,79 +2182,72 @@ async function initMyCollection() {
         list = list.filter(s => matchedSeriesIds.has(s.id));
       }
       
-const totalOwnedFiguresSpan = document.getElementById('totalOwnedFigures');
-const totalOwnedSeriesSpan = document.getElementById('totalOwnedSeries');
+      // ===== ОБНОВЛЕНИЕ ПРОГРЕССА С УЧЕТОМ ФИЛЬТРОВ =====
+      let allOwned = 0, allTotal = 0;
+      let sumOwnedFigs = 0, sumTotalFigs = 0;
+      let sumOwnedExtras = 0, sumTotalExtras = 0;
+      let sumOwnedVariants = 0, sumTotalVariants = 0;
 
-// ===== ПОДСЧЁТ ТОЛЬКО ПО ФИГУРКАМ, ДОПАМ И ВАРИАНТАМ =====
-// Вкладыши (inserts) и прочее (other) НЕ учитываются
-let allOwned = 0, allTotal = 0;
-let sumOwnedFigs = 0, sumTotalFigs = 0;
-let sumOwnedExtras = 0, sumTotalExtras = 0;
-let sumOwnedVariants = 0, sumTotalVariants = 0;
+      list.forEach(s => {
+        const fOwned = s.ownedFigures || 0;
+        const fTotal = s.totalFigures || 0;
+        const eOwned = s.ownedExtras || 0;
+        const eTotal = s.totalExtras || 0;
+        const vOwned = s.ownedVariants || 0;
+        const vTotal = s.totalVariants || 0;
 
-allSeries.forEach(s => {
-  const fOwned = s.ownedFigures || 0;
-  const fTotal = s.totalFigures || 0;
-  const eOwned = s.ownedExtras || 0;
-  const eTotal = s.totalExtras || 0;
-  const vOwned = s.ownedVariants || 0;
-  const vTotal = s.totalVariants || 0;
+        sumOwnedFigs += fOwned;       sumTotalFigs += fTotal;
+        sumOwnedExtras += eOwned;     sumTotalExtras += eTotal;
+        sumOwnedVariants += vOwned;   sumTotalVariants += vTotal;
 
-  sumOwnedFigs += fOwned;       sumTotalFigs += fTotal;
-  sumOwnedExtras += eOwned;     sumTotalExtras += eTotal;
-  sumOwnedVariants += vOwned;   sumTotalVariants += vTotal;
+        const currentOwned = fOwned + eOwned + vOwned;
+        const currentTotal = fTotal + eTotal + vTotal;
 
-  const currentOwned = fOwned + eOwned + vOwned;
-  const currentTotal = fTotal + eTotal + vTotal;
+        s.calculatedOwned = currentOwned;
+        s.calculatedTotal = currentTotal;
 
-  // Сохраняем правильные цифры прямо в объект серии
-  s.calculatedOwned = currentOwned;
-  s.calculatedTotal = currentTotal;
+        allOwned += currentOwned;
+        allTotal += currentTotal;
+      });
 
-  allOwned += currentOwned;
-  allTotal += currentTotal;
-});
+      const totalOwnedFiguresSpan = document.getElementById('totalOwnedFigures');
+      const totalOwnedSeriesSpan = document.getElementById('totalOwnedSeries');
+      
+      if (totalOwnedFiguresSpan) totalOwnedFiguresSpan.textContent = allOwned;
+      if (totalOwnedSeriesSpan) totalOwnedSeriesSpan.textContent = list.length;
 
-if (totalOwnedFiguresSpan) {
-  totalOwnedFiguresSpan.textContent = allOwned;
-}
-if (totalOwnedSeriesSpan) {
-  totalOwnedSeriesSpan.textContent = allSeries.length;
-}
+      const progressFill = document.getElementById('progressFill');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressOwned = document.getElementById('progressOwned');
+      const progressMissing = document.getElementById('progressMissing');
 
-// ===== ПРОГРЕСС-БАР (общий, без вкладышей) =====
-const progressFill = document.getElementById('progressFill');
-const progressPercent = document.getElementById('progressPercent');
-const progressOwned = document.getElementById('progressOwned');
-const progressMissing = document.getElementById('progressMissing');
+      if (progressFill) {
+        const missing = Math.max(0, allTotal - allOwned);
+        const percent = allTotal > 0 ? Math.round((allOwned / allTotal) * 100) : 0;
 
-if (progressFill) {
-  const missing = Math.max(0, allTotal - allOwned);
-  const percent = allTotal > 0 ? Math.round((allOwned / allTotal) * 100) : 0;
+        progressFill.style.width = percent + '%';
+        if (progressPercent) progressPercent.textContent = allTotal > 0 ? percent + '%' : '—';
+        if (progressOwned) progressOwned.textContent = allOwned;
+        if (progressMissing) progressMissing.textContent = missing;
+      }
 
-  progressFill.style.width = percent + '%';
-  if (progressPercent) progressPercent.textContent = allTotal > 0 ? percent + '%' : '—';
-  if (progressOwned) progressOwned.textContent = allOwned;
-  if (progressMissing) progressMissing.textContent = missing;
-}
-
-// ===== МИНИ-ПРОГРЕССЫ ПО ТИПАМ =====
-function setTypeProgress(type, owned, total) {
-  const row = document.querySelector(`.type-progress-row[data-type="${type}"]`);
-  if (!row) return;
-  if (!total) { row.style.display = 'none'; return; }
-  row.style.display = '';
-  const pct = Math.round((owned / total) * 100);
-  const fill = document.getElementById(`${type}ProgressFill`);
-  const count = document.getElementById(`${type}ProgressCount`);
-  const percentEl = document.getElementById(`${type}ProgressPercent`);
-  if (fill) fill.style.width = pct + '%';
-  if (count) count.textContent = `${owned} / ${total}`;
-  if (percentEl) percentEl.textContent = pct + '%';
-}
-setTypeProgress('figures', sumOwnedFigs, sumTotalFigs);
-setTypeProgress('extras', sumOwnedExtras, sumTotalExtras);
-setTypeProgress('variants', sumOwnedVariants, sumTotalVariants);
+      const setTypeProgress = (type, owned, total) => {
+        const row = document.querySelector(`.type-progress-row[data-type="${type}"]`);
+        if (!row) return;
+        if (!total) { row.style.display = 'none'; return; }
+        row.style.display = '';
+        const pct = Math.round((owned / total) * 100);
+        const fill = document.getElementById(`${type}ProgressFill`);
+        const count = document.getElementById(`${type}ProgressCount`);
+        const percentEl = document.getElementById(`${type}ProgressPercent`);
+        if (fill) fill.style.width = pct + '%';
+        if (count) count.textContent = `${owned} / ${total}`;
+        if (percentEl) percentEl.textContent = pct + '%';
+      };
+      
+      setTypeProgress('figures', sumOwnedFigs, sumTotalFigs);
+      setTypeProgress('extras', sumOwnedExtras, sumTotalExtras);
+      setTypeProgress('variants', sumOwnedVariants, sumTotalVariants);
 
       
       grid.innerHTML = "";
@@ -3926,11 +3919,15 @@ window.seriesLinkedIndexes = linkedIndexes;
     
     box.innerHTML = `
       <div class="series-header">
-        <div class="series-cover-wrap">
+        <!-- ЛЕВАЯ КОЛОНКА: КАРТИНКА + QR -->
+        <div class="series-cover-wrap" style="display: flex; flex-direction: column; height: 100%;">
           <img class="series-cover" src="${coverUrl}" alt="${escapeHtml(name)}" onerror="this.src='images/placeholder.svg'">
-          <button class="qr-btn-series" onclick="generateQRCode('series', '${escapeHtml(s.id)}', '${escapeHtml(name).replace(/'/g, "\\'")}', true)" data-i18n="qr_code_series">📱 QR-код серии</button>
+          
+          <button class="qr-btn-series" style="margin-top: auto;" onclick="generateQRCode('series', '${escapeHtml(s.id)}', '${escapeHtml(name).replace(/'/g, "\\'")}', true)" data-i18n="qr_code_series">📱 QR-код серии</button>
         </div>
-        <div class="series-info">
+
+        <!-- ПРАВАЯ КОЛОНКА: ТЕКСТ + КНОПКА ПРОГРЕССА -->
+        <div class="series-info" style="display: flex; flex-direction: column; height: 100%;">
           <h1>${escapeHtml(name)}</h1>
           <div class="series-meta">
             <a href="catalog.html?year=${escapeHtml(s.year)}" class="series-year-link">${escapeHtml(s.year)}</a>
@@ -3938,6 +3935,13 @@ window.seriesLinkedIndexes = linkedIndexes;
             <a href="catalog.html?manufacturer=${escapeHtml(s.manufacturer)}" class="series-manufacturer-link" data-manufacturer="${escapeHtml(s.manufacturer)}">${escapeHtml(manufacturerName)}</a>
           </div>
           <p>${escapeHtml(description)}</p>
+          
+          <!-- Кнопка прогресса прижата к низу (margin-top: auto) -->
+          <div style="margin-top: auto; display: flex; justify-content: flex-end; padding-top: 15px;">
+            <a href="collection-series.html?id=${encodeURIComponent(s.id)}" style="display: inline-flex; align-items: center; justify-content: center; background: var(--clay-mint); color: var(--clay-text); border: none; border-radius: 30px; box-shadow: 0 4px 0 var(--clay-mint-dark); font-size: 15px; font-weight: 700; padding: 12px 24px; text-decoration: none; cursor: pointer; transition: all 0.2s;">
+              📊 ${currentLang === 'ru' ? 'Мой прогресс сбора' : 'My collection progress'}
+            </a>
+          </div>
         </div>
       </div>
       ${createItemsList(s.figures, 'figures', figuresStartIndex)}
