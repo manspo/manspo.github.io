@@ -34,6 +34,9 @@
   .filter-row label { font-size: 13px; font-weight: 600; color: #4f46e5; display: flex; align-items: center; gap: 6px; }
   select, input[type="text"] { padding: 8px 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; }
   select:focus, input:focus { outline: none; border-color: #4f46e5; }
+    .preview-item.selected { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.25); }
+  .preview-item .select-box { display:flex; justify-content:flex-end; margin-bottom:4px; }
+  .preview-item .select-box input { width:18px; height:18px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -50,6 +53,7 @@
     <div class="row" style="margin-bottom:12px;">
       <button id="loadBtn">📥 Загрузить data/forsale.json</button>
       <button id="downloadBtn" class="secondary" disabled>📦 Скачать ZIP</button>
+      <button id="downloadSelectedBtn" class="secondary" disabled>✅ Скачать выбранные</button>
     </div>
     <div class="stats" id="stats"></div>
     <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
@@ -146,35 +150,8 @@ function applyFilters(rawItems) {
     return true;
   });
 
-  // ===== СОРТИРОВКА: по сериям, внутри серии — по типу и имени =====
-  filtered.sort((a, b) => {
-    // 1. Серия: элементы без серии (single) — в конец
-    const aSeries = a.seriesName || a.seriesName_en || '';
-    const bSeries = b.seriesName || b.seriesName_en || '';
-    const aHasSeries = aSeries ? 0 : 1;
-    const bHasSeries = bSeries ? 0 : 1;
-
-    if (aHasSeries !== bHasSeries) return aHasSeries - bHasSeries;
-
-    if (aHasSeries === 0) {
-      // Обе с серией — сначала по имени серии
-      const seriesCmp = aSeries.localeCompare(bSeries, 'ru');
-      if (seriesCmp !== 0) return seriesCmp;
-      // Внутри одной серии — по году (если серии-тёзки)
-      const yearCmp = String(a.seriesYear || '').localeCompare(String(b.seriesYear || ''));
-      if (yearCmp !== 0) return yearCmp;
-    }
-
-    // 2. Внутри серии (или среди singles) — по типу
-    const aTypeIdx = TYPE_ORDER.indexOf(a.type);
-    const bTypeIdx = TYPE_ORDER.indexOf(b.type);
-    if (aTypeIdx !== bTypeIdx) return aTypeIdx - bTypeIdx;
-
-    // 3. Внутри типа — по имени
-    const aName = a.name || a.name_en || '';
-    const bName = b.name || b.name_en || '';
-    return aName.localeCompare(bName, 'ru');
-  });
+  // ===== СОРТИРОВКА: порядок обратный файлу (старые в конце файла — в начало) =====
+  filtered.sort((a, b) => (a.__idx ?? 0) - (b.__idx ?? 0));
 
   return filtered;
 }
@@ -542,6 +519,11 @@ async function generateAll() {
   const downloadBtn = document.getElementById('downloadBtn');
   const loadBtn = document.getElementById('loadBtn');
   downloadBtn.disabled = true;
+  const downloadSelectedBtn = document.getElementById('downloadSelectedBtn');
+  if (downloadSelectedBtn) {
+    downloadSelectedBtn.disabled = true;
+    downloadSelectedBtn.textContent = '✅ Скачать выбранные';
+  }
   loadBtn.disabled = true;
 
   // Очищаем превью
@@ -559,6 +541,7 @@ async function generateAll() {
       const previewItem = document.createElement('div');
       previewItem.className = 'preview-item';
       previewItem.innerHTML = `
+        <div class="select-box"><input type="checkbox" class="select-checkbox"></div>
         <img src="" alt="">
         <div class="label">${escapeHtml(item.name || '')}</div>
         <div class="status status-wait">⏳ Генерация…</div>
@@ -566,6 +549,14 @@ async function generateAll() {
       grid.appendChild(previewItem);
       const previewImg = previewItem.querySelector('img');
       const statusEl = previewItem.querySelector('.status');
+      const checkbox = previewItem.querySelector('.select-checkbox');
+
+      // Привязываем чекбокс к индексу товара
+      checkbox.dataset.idx = String(i);
+      checkbox.onchange = () => {
+        previewItem.classList.toggle('selected', checkbox.checked);
+        updateSelectedBtn();
+      };
 
       try {
         const blob = await generateOneImage(item, i, allItems.length);
@@ -578,14 +569,14 @@ async function generateAll() {
           .substring(0, 40);
         const yearPart = item.seriesYear || item.year || 'year';
         const numberPart = String(i + 1).padStart(3, '0');
-        const filename = `${codePart}_${namePart}_${yearPart}_${numberPart}.jpg`;
+        const filename = `${numberPart}_${codePart}_${namePart}_${yearPart}.jpg`;
 
         // Папка по производителю (если пусто — other)
         const manufacturerFolder = (item.manufacturer || 'other')
           .toLowerCase()
           .replace(/[^a-z0-9_-]/g, '') || 'other';
 
-        generatedBlobs.push({ filename, blob, manufacturerFolder });
+        generatedBlobs.push({ filename, blob, manufacturerFolder, itemIndex: i });
 
         // Превью
         const url = URL.createObjectURL(blob);
@@ -615,10 +606,30 @@ async function generateAll() {
 }
 
 // ============================================================
+// ВЫБОР КАРТИНОК
+// ============================================================
+function getSelectedBlobs() {
+  const checked = [...document.querySelectorAll('#previewGrid .select-checkbox:checked')];
+  const idxs = new Set(checked.map(cb => Number(cb.dataset.idx)));
+  return generatedBlobs.filter(b => idxs.has(b.itemIndex));
+}
+
+function updateSelectedBtn() {
+  const btn = document.getElementById('downloadSelectedBtn');
+  if (!btn) return;
+  const selected = getSelectedBlobs();
+  btn.disabled = selected.length === 0;
+  btn.textContent = selected.length > 0
+    ? `✅ Скачать выбранные (${selected.length})`
+    : '✅ Скачать выбранные';
+}
+
+// ============================================================
 // ZIP
 // ============================================================
-async function downloadZip() {
-  if (generatedBlobs.length === 0) return;
+async function downloadZip(blobsToZip) {
+  const list = Array.isArray(blobsToZip) ? blobsToZip : generatedBlobs;
+  if (list.length === 0) return;
 
   const downloadBtn = document.getElementById('downloadBtn');
   const progressBar = document.getElementById('progressBar');
@@ -627,7 +638,10 @@ async function downloadZip() {
 
   try {
     const zip = new JSZip();
-    generatedBlobs.forEach(({ filename, blob, manufacturerFolder }) => {
+    const sortedBlobs = [...list].sort((a, b) =>
+      a.filename.localeCompare(b.filename, undefined, { numeric: true })
+    );
+    sortedBlobs.forEach(({ filename, blob, manufacturerFolder }) => {
       const folder = manufacturerFolder || 'other';
       zip.file(`${folder}/${filename}`, blob);
     });
@@ -649,7 +663,7 @@ async function downloadZip() {
     a.click();
     URL.revokeObjectURL(a.href);
 
-    progressText.textContent = `✅ ZIP скачан (${generatedBlobs.length} файлов)`;
+    progressText.textContent = `✅ ZIP скачан (${list.length} файлов)`;
   } catch (e) {
     progressText.textContent = '❌ Ошибка ZIP: ' + e.message;
   } finally {
@@ -707,6 +721,7 @@ async function init() {
     document.getElementById('progressText').textContent = 'Загрузка data/forsale.json…';
     try {
       rawItems = await loadForsaleData();
+	  rawItems.forEach((it, idx) => { it.__idx = idx; });
       console.log('Загружено товаров:', rawItems.length);
 
       // Заполняем фильтр производителей
@@ -731,7 +746,16 @@ async function init() {
     }
   };
 
-  downloadBtn.onclick = downloadZip;
+  downloadBtn.onclick = () => downloadZip();
+
+  const downloadSelectedBtn = document.getElementById('downloadSelectedBtn');
+  if (downloadSelectedBtn) {
+    downloadSelectedBtn.onclick = () => {
+      const selected = getSelectedBlobs();
+      if (selected.length === 0) return;
+      downloadZip(selected);
+    };
+  }
 
   // Перегенерация при смене фильтров
   function onFilterChange() {
