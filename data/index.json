@@ -1,5 +1,29 @@
 [
   {
+    "id": "roteos-by-kinder-2004",
+    "name": "Ротео от Киндер",
+    "name_en": "Roteos / I Roteo by Kinder",
+    "year": 2004,
+    "manufacturer": "kinder",
+    "cover": "images/series/kinder/roteos-by-kinder-2004/cover.webp",
+    "kind": "brioss",
+    "description": "Серия «Ротео», 2004 год.",
+    "description_en": "\"Roteos / I Roteo\" series, 2004.",
+    "visible": true
+  },
+  {
+    "id": "avengers-doomsday-by-kfc-2026",
+    "name": "Мстители: Судный День / Коллекционный Полковник от КФС",
+    "name_en": "Avengers: Doomsday / Colonel Collectibles by KFC",
+    "year": 2026,
+    "manufacturer": "kfc",
+    "cover": "images/series/kfc/avengers-doomsday-by-kfc-2026/cover.webp",
+    "kind": "",
+    "description": "Серия «Мстители: Судный День / Коллекционный Полковник», 2026 год.",
+    "description_en": "\"Avengers: Doomsday / Colonel Collectibles\" series, 2026.",
+    "visible": true
+  },
+  {
     "id": "looney-tunes-active-puzzle-by-kinder-2010",
     "name": "Луни Тюнз: Пазлы от Киндер",
     "name_en": "Looney Tunes Active: Puzzle by Kinder",
