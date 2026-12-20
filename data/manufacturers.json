@@ -238,5 +238,9 @@
   "meistermarken": {
     "ru": "МайстерМаркен",
     "en": "MeisterMarken"
+  },
+  "migros": {
+    "ru": "Мигрос",
+    "en": "Migros"
   }
  }
