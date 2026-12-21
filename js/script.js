@@ -173,6 +173,50 @@ function debounce(fn, delay = CONFIG.DEBOUNCE_DELAY) {
   };
 }
 
+/**
+ * Пересобирает кнопки производителей, оставляя только тех,
+ * у кого есть совпадения в текущем списке (после поиска).
+ *
+ * @param {HTMLElement} filterGroup — контейнер кнопок
+ * @param {Object} manufacturers — { id: { ru, en } }
+ * @param {Array} manufacturerOrder — порядок производителей
+ * @param {string} currentFilter — текущий выбранный ('all' или id)
+ * @param {string} currentLang — 'ru' | 'en'
+ * @param {Set<string>} available — Set id производителей с совпадениями
+ * @param {Function} onSelect — колбэк при клике (принимает id)
+ * @returns {string} — актуальный currentFilter (может сброситься на 'all')
+ */
+// ===== ХЕЛПЕР: ПЕРЕСБОРКА КНОПОК ПРОИЗВОДИТЕЛЕЙ =====
+function renderManufacturerFilters(filterGroup, manufacturers, manufacturerOrder, currentFilter, currentLang, available, onSelect) {
+  if (!filterGroup) return currentFilter;
+
+  if (currentFilter !== 'all' && !available.has(currentFilter)) {
+    currentFilter = 'all';
+  }
+
+  filterGroup.innerHTML = '';
+
+  const allBtn = document.createElement('button');
+  allBtn.className = 'filter-btn' + (currentFilter === 'all' ? ' active' : '');
+  allBtn.dataset.filter = 'all';
+  allBtn.textContent = currentLang === 'ru' ? 'Все' : 'All';
+  allBtn.onclick = () => onSelect('all');
+  filterGroup.appendChild(allBtn);
+
+  manufacturerOrder.forEach(m => {
+    if (!available.has(m)) return;
+    const displayName = manufacturers[m]?.[currentLang] || m;
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (currentFilter === m ? ' active' : '');
+    btn.dataset.filter = m;
+    btn.textContent = displayName;
+    btn.onclick = () => onSelect(m);
+    filterGroup.appendChild(btn);
+  });
+
+  return currentFilter;
+}
+
 function showError(message) {
   const toast = document.getElementById('errorToast');
   if (toast) {
@@ -1595,14 +1639,13 @@ function findInsertForFigure(searchIndex, figure) {
 async function initCatalog() {
   const grid = document.getElementById("catalogGrid");
   if (!grid) return;
-  
+
   try {
     await loadManufacturers();
     let data = await loadData();
     data = data.filter(s => s.visible !== false);
     const manufacturers = await loadManufacturers();
-    
-    // ===== Карта кодов =====
+
     window.__codeCounts = {};
     try {
       const countsRes = await fetch(`${BASE_URL}/data/code-counts.json`);
@@ -1612,8 +1655,7 @@ async function initCatalog() {
     } catch (e) {
       console.warn('Не удалось загрузить code-counts.json:', e);
     }
-    
-    // ===== Индекс одиночных фигурок =====
+
     window.__singlesIndex = {};
     try {
       const sRes = await fetch(`${BASE_URL}/data/singles/index.json`);
@@ -1623,23 +1665,22 @@ async function initCatalog() {
     } catch (e) {
       console.warn('Не удалось загрузить singles/index.json:', e);
     }
-    
+
     const sort = document.getElementById("sortSelect");
     const searchInput = document.getElementById("searchInput");
-    
+
     const urlParams = new URLSearchParams(window.location.search);
     const yearParam = urlParams.get('year');
     const manufacturerParam = urlParams.get('manufacturer');
-    
-    // ===== ПАГИНАЦИЯ =====
+
     const ITEMS_PER_PAGE = 24;
     let currentPage = parseInt(urlParams.get('page')) || 1;
-    
+
     let currentFilter = filterState.catalog.manufacturer || 'all';
     let currentKindFilter = filterState.catalog.kind || 'all';
     let currentSort = filterState.catalog.sort || 'date-desc';
     let searchQuery = filterState.catalog.search || '';
-    
+
     if (manufacturerParam && manufacturerParam !== 'all') {
       currentFilter = manufacturerParam;
       filterState.catalog.manufacturer = manufacturerParam;
@@ -1650,24 +1691,25 @@ async function initCatalog() {
       searchQuery = yearParam;
       filterState.catalog.search = yearParam;
     }
-    
-    const filterGroup = document.querySelector('.filter-group');
+
+    const filterGroup = document.getElementById('manufacturerFilters') || document.querySelector('.filter-group');
+    const currentLangInit = localStorage.getItem("lang") || "ru";
+
     if (filterGroup) {
-      const uniqueManufacturers = [...new Set(data.map(s => s.manufacturer))];
-      const sortedManufacturers = manufacturerOrder.filter(m => uniqueManufacturers.includes(m));
-      const currentLang = localStorage.getItem("lang") || "ru";
-      
-      filterGroup.innerHTML = '<button class="filter-btn" data-filter="all" data-i18n="all">Все</button>';
-      sortedManufacturers.forEach(m => {
-        const displayName = manufacturers[m]?.[currentLang] || m;
-        filterGroup.innerHTML += `<button class="filter-btn" data-filter="${m}">${displayName}</button>`;
-      });
-      
-      const activeBtn = document.querySelector(`.filter-btn[data-filter="${currentFilter}"]`);
-      if (activeBtn) activeBtn.classList.add('active');
-      else document.querySelector('.filter-btn[data-filter="all"]')?.classList.add('active');
+      const available = new Set(data.map(s => s.manufacturer));
+      currentFilter = renderManufacturerFilters(
+        filterGroup, manufacturers, manufacturerOrder,
+        currentFilter, currentLangInit, available,
+        (id) => {
+          currentFilter = id;
+          filterState.catalog.manufacturer = id;
+          saveFilterState(filterState);
+          updateKindFiltersVisibility();
+          render();
+        }
+      );
     }
-    
+
     const kindFiltersWrapper = document.getElementById('kindFiltersWrapper');
     if (kindFiltersWrapper) {
       initKindFilters('kindFilters', currentKindFilter, (newKind) => {
@@ -1677,7 +1719,7 @@ async function initCatalog() {
         render();
       });
     }
-    
+
     function updateKindFiltersVisibility() {
       if (kindFiltersWrapper) {
         if (currentFilter === 'kinder') {
@@ -1693,7 +1735,7 @@ async function initCatalog() {
         }
       }
     }
-    
+
     if (sort) {
       sort.value = currentSort;
       sort.onchange = () => {
@@ -1703,7 +1745,7 @@ async function initCatalog() {
         render();
       };
     }
-    
+
     if (searchInput) {
       searchInput.value = searchQuery;
       searchInput.oninput = debounce((e) => {
@@ -1713,50 +1755,18 @@ async function initCatalog() {
         render();
       }, CONFIG.DEBOUNCE_DELAY);
     }
-    
-    document.querySelectorAll("[data-filter]").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        filterState.catalog.manufacturer = currentFilter;
-        saveFilterState(filterState);
-        updateKindFiltersVisibility();
-        render();
-      };
-    });
-    
+
     async function render() {
       let list = [...data];
       const currentLang = localStorage.getItem("lang") || "ru";
-      
-      if (currentFilter !== "all") {
-        list = list.filter(s => s.manufacturer === currentFilter);
-      }
-      
-      if (currentKindFilter !== "all" && currentFilter === 'kinder') {
-        if (currentKindFilter === '') {
-          list = list.filter(s => !s.kind || s.kind === '');
-        } else {
-          list = list.filter(s => s.kind === currentKindFilter);
-        }
-      }
-      
-      // ===== СБРОС ОДИНОЧНЫХ =====
-      window.__matchedSingles = [];
-      
-      // ===== ПОИСК (С КОДАМИ И НАЗВАНИЯМИ) =====
+
       if (searchQuery) {
         const query = searchQuery.toLowerCase().trim();
-        
-        // Загружаем поисковый индекс (один раз)
         if (!window.searchIndex) {
           window.searchIndex = await loadSearch();
         }
-        
         const matchedSeriesIds = new Set();
-        
-        // 1. Поиск по сериям
+
         list.forEach(s => {
           const nameRu = (s.name || '').toLowerCase();
           const nameEn = (s.name_en || s.name || '').toLowerCase();
@@ -1765,20 +1775,51 @@ async function initCatalog() {
             matchedSeriesIds.add(s.id);
           }
         });
-        
-        // 2. Поиск по фигуркам из серий
+
         window.searchIndex.forEach(item => {
           const code = (item.code || '').toLowerCase();
           const code2 = (item.code2 || '').toLowerCase();
           const nameRu = (item.name || '').toLowerCase();
           const nameEn = (item.name_en || '').toLowerCase();
-          
           if (code.includes(query) || code2.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
             matchedSeriesIds.add(item.seriesId);
           }
         });
-        
-        // 2b. Поиск по одиночным фигуркам
+
+        list = list.filter(s => matchedSeriesIds.has(s.id));
+      }
+
+      if (filterGroup) {
+        const available = new Set(list.map(s => s.manufacturer));
+        currentFilter = renderManufacturerFilters(
+          filterGroup, manufacturers, manufacturerOrder,
+          currentFilter, currentLang, available,
+          (id) => {
+            currentFilter = id;
+            filterState.catalog.manufacturer = id;
+            saveFilterState(filterState);
+            updateKindFiltersVisibility();
+            render();
+          }
+        );
+      }
+
+      if (currentFilter !== "all") {
+        list = list.filter(s => s.manufacturer === currentFilter);
+      }
+
+      if (currentKindFilter !== "all" && currentFilter === 'kinder') {
+        if (currentKindFilter === '') {
+          list = list.filter(s => !s.kind || s.kind === '');
+        } else {
+          list = list.filter(s => s.kind === currentKindFilter);
+        }
+      }
+
+      window.__matchedSingles = [];
+
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase().trim();
         const singleKeys = Object.keys(window.__singlesIndex || {});
         for (const m of singleKeys) {
           try {
@@ -1799,20 +1840,14 @@ async function initCatalog() {
             console.warn('Ошибка загрузки singles/', m, e);
           }
         }
-        
-        list = list.filter(s => matchedSeriesIds.has(s.id));
       }
-      
-      // ===== СОРТИРОВКА =====
-      // Порядок в index.json = порядок добавления (первый = самый новый)
+
       const indexOrder = {};
       data.forEach((s, i) => { indexOrder[s.id] = i; });
 
       if (currentSort === "date-desc") {
-        // Как в index.json — новые первыми
         list.sort((a, b) => (indexOrder[a.id] ?? 99999) - (indexOrder[b.id] ?? 99999));
       } else if (currentSort === "date-asc") {
-        // Обратный порядок — старые первыми
         list.sort((a, b) => (indexOrder[b.id] ?? -1) - (indexOrder[a.id] ?? -1));
       } else if (currentSort === "year") {
         list.sort((a, b) => (a.year || 0) - (b.year || 0));
@@ -1831,14 +1866,12 @@ async function initCatalog() {
           return nameB.localeCompare(nameA);
         });
       }
-      
-      // ===== ПАГИНАЦИЯ =====
+
       const totalPages = Math.ceil(list.length / ITEMS_PER_PAGE);
       if (currentPage > totalPages) currentPage = totalPages || 1;
       const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
       const pageList = list.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
-      // Счётчик найденных серий
       const catalogSubtitle = document.getElementById('catalogSubtitle');
       if (catalogSubtitle) {
         const totalCount = list.length;
@@ -1847,26 +1880,25 @@ async function initCatalog() {
           ? `Найдено серий: ${totalCount}${pageInfo}`
           : `Series found: ${totalCount}${pageInfo}`;
       }
-	  
-	  grid.innerHTML = '';
-      
+
+      grid.innerHTML = '';
+
       if (list.length === 0 && (!window.__matchedSingles || window.__matchedSingles.length === 0)) {
         grid.innerHTML = '<p class="empty-message" data-i18n="nothing_found">Ничего не найдено</p>';
         applyTranslations();
         return;
       }
-      
-      // ===== КАРТОЧКИ СЕРИЙ =====
+
       for (const s of pageList) {
         const card = document.createElement('a');
         card.href = `series.html?id=${s.id}`;
         card.className = 'catalog-card';
-        
+
         const name = currentLang === 'en' && s.name_en ? s.name_en : s.name;
         const manufacturerName = manufacturers[s.manufacturer]?.[currentLang] || s.manufacturer;
-        
+
         const imageUrl = s.cover ? `${BASE_URL}/${s.cover}` : 'images/placeholder.svg';
-        
+
         card.innerHTML = `
           <img src="${imageUrl}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='images/placeholder.svg'">
           <div class="card-body">
@@ -1874,30 +1906,29 @@ async function initCatalog() {
             <div class="year">${escapeHtml(s.year)} · ${escapeHtml(manufacturerName)}</div>
           </div>
         `;
-        
+
         grid.appendChild(card);
-        
-        // ===== БЕЙДЖИ СОВПАДЕНИЙ ПО ФИГУРКАМ =====
+
         if (searchQuery && window.searchIndex) {
           const query = searchQuery.toLowerCase().trim();
-          const matchedFigures = window.searchIndex.filter(item => 
+          const matchedFigures = window.searchIndex.filter(item =>
             item.seriesId === s.id && (
               (item.code || '').toLowerCase().includes(query) ||
               (item.name || '').toLowerCase().includes(query) ||
               (item.name_en || '').toLowerCase().includes(query)
             )
           );
-          
+
           if (matchedFigures.length > 0) {
             const badgesHtml = matchedFigures.slice(0, 3).map(f => {
               const code = (f.code || '').trim();
               const count = code ? (window.__codeCounts[code.toLowerCase()] || 0) : 0;
               const isServiceType = f.type === 'inserts' || f.type === 'other';
               const isLink = code && count >= 2 && !isServiceType;
-              
+
               if (isLink) {
                 return `
-                  <a href="same-figures.html?code=${encodeURIComponent(code)}" 
+                  <a href="same-figures.html?code=${encodeURIComponent(code)}"
                      class="search-match-badge search-match-link"
                      title="${currentLang === 'ru' ? 'Найти все фигурки с этим кодом (' + count + ' шт.)' : 'Find all figures with this code (' + count + ' pcs)'}">
                     ${code ? `<b>${escapeHtml(code)}</b>` : ''}
@@ -1913,35 +1944,34 @@ async function initCatalog() {
                 </span>
               `;
             }).join('');
-            
-            const moreHtml = matchedFigures.length > 3 
-              ? `<span class="search-match-more">+${matchedFigures.length - 3}</span>` 
+
+            const moreHtml = matchedFigures.length > 3
+              ? `<span class="search-match-more">+${matchedFigures.length - 3}</span>`
               : '';
-            
+
             card.querySelector('.card-body').insertAdjacentHTML('beforeend', `
               <div class="search-matches">${badgesHtml}${moreHtml}</div>
             `);
           }
         }
       }
-      
-      // ===== ОДИНОЧНЫЕ ФИГУРКИ В РЕЗУЛЬТАТАХ ПОИСКА =====
+
       if (searchQuery && window.__matchedSingles && window.__matchedSingles.length > 0) {
         const divider = document.createElement('div');
         divider.className = 'section-divider';
         divider.style.gridColumn = '1 / -1';
         divider.innerHTML = `🧩 ${currentLang === 'ru' ? 'Отдельные фигурки' : 'Single figures'} <span class="badge">${window.__matchedSingles.length}</span>`;
         grid.appendChild(divider);
-        
+
         window.__matchedSingles.forEach(item => {
           const card = document.createElement('a');
           card.href = `single-figure.html?id=${encodeURIComponent(item.id)}&manufacturer=${encodeURIComponent(item.manufacturer)}`;
           card.className = 'catalog-card';
-          
+
           const name = currentLang === 'en' && item.name_en ? item.name_en : item.name;
           const imageUrl = item.image ? `${BASE_URL}/${item.image}` : 'images/placeholder.svg';
           const manufacturerName = manufacturers[item.manufacturer]?.[currentLang] || item.manufacturer;
-          
+
           card.innerHTML = `
             <img src="${imageUrl}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='images/placeholder.svg'">
             <div class="card-body">
@@ -1950,16 +1980,15 @@ async function initCatalog() {
               <div class="year">${escapeHtml(item.year || '')} · ${escapeHtml(manufacturerName)} · ${currentLang === 'ru' ? 'Без серии' : 'No series'}</div>
             </div>
           `;
-          
+
           grid.appendChild(card);
         });
       }
-      
-      // ===== ПАГИНАЦИЯ =====
+
       if (totalPages > 1) {
         const pag = document.createElement('div');
         pag.className = 'pagination';
-        
+
         const mkPageBtn = (page, label, disabled, active) => {
           const btn = document.createElement('button');
           btn.className = 'page-btn' + (active ? ' active' : '');
@@ -1977,24 +2006,24 @@ async function initCatalog() {
           });
           return btn;
         };
-        
+
         pag.appendChild(mkPageBtn(currentPage - 1, '‹', currentPage <= 1, false));
-        
+
         let startPage = Math.max(1, currentPage - 2);
         let endPage = Math.min(totalPages, startPage + 4);
         if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
-        
+
         for (let i = startPage; i <= endPage; i++) {
           pag.appendChild(mkPageBtn(i, String(i), false, i === currentPage));
         }
-        
+
         pag.appendChild(mkPageBtn(currentPage + 1, '›', currentPage >= totalPages, false));
         grid.appendChild(pag);
       }
-      
+
       applyTranslations();
     }
-    
+
     saveFilterState(filterState);
     updateKindFiltersVisibility();
     render();
@@ -2010,12 +2039,11 @@ async function initCatalog() {
 async function initMyCollection() {
   const grid = document.getElementById("collectionGrid");
   if (!grid) return;
-  
+
   try {
     await loadManufacturers();
     const manufacturers = await loadManufacturers();
-    
-    // ===== Карта кодов =====
+
     window.__codeCounts = {};
     try {
       const countsRes = await fetch(`${BASE_URL}/data/code-counts.json`);
@@ -2025,43 +2053,31 @@ async function initMyCollection() {
     } catch (e) {
       console.warn('Не удалось загрузить code-counts.json:', e);
     }
-    
-    // ===== ЗАГРУЗКА ЧЕРЕЗ COLLECTION.JSON =====
+
     const allSeries = await loadCollection();
-    
+
     const searchInput = document.getElementById("searchInput");
     let searchQuery = filterState.mycollection.search || '';
     let currentFilter = filterState.mycollection.manufacturer || 'all';
     let currentKindFilter = filterState.mycollection.kind || 'all';
-    
-    const filterGroup = document.querySelector('.filter-group');
+
+    const filterGroup = document.getElementById('manufacturerFilters') || document.querySelector('.filter-group');
+    const currentLangInit = localStorage.getItem("lang") || "ru";
+
     if (filterGroup) {
-      const uniqueManufacturers = [...new Set(allSeries.map(s => s.manufacturer))];
-      const sortedManufacturers = manufacturerOrder.filter(m => uniqueManufacturers.includes(m));
-      const currentLang = localStorage.getItem("lang") || "ru";
-      
-      filterGroup.innerHTML = '<button class="filter-btn" data-filter="all" data-i18n="all">Все</button>';
-      sortedManufacturers.forEach(m => {
-        const displayName = manufacturers[m]?.[currentLang] || m;
-        filterGroup.innerHTML += `<button class="filter-btn" data-filter="${m}">${displayName}</button>`;
-      });
-      
-      const activeBtn = document.querySelector(`.filter-btn[data-filter="${currentFilter}"]`);
-      if (activeBtn) activeBtn.classList.add('active');
-      else document.querySelector('.filter-btn[data-filter="all"]')?.classList.add('active');
-      
-      document.querySelectorAll("[data-filter]").forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentFilter = btn.dataset.filter;
-          filterState.mycollection.manufacturer = currentFilter;
+      const available = new Set(allSeries.map(s => s.manufacturer));
+      currentFilter = renderManufacturerFilters(
+        filterGroup, manufacturers, manufacturerOrder,
+        currentFilter, currentLangInit, available,
+        (id) => {
+          currentFilter = id;
+          filterState.mycollection.manufacturer = id;
           saveFilterState(filterState);
           render();
-        };
-      });
+        }
+      );
     }
-    
+
     const kindFiltersWrapper = document.getElementById('kindFiltersWrapper');
     if (kindFiltersWrapper) {
       initKindFilters('kindFilters', currentKindFilter, (newKind) => {
@@ -2071,7 +2087,7 @@ async function initMyCollection() {
         render();
       });
     }
-    
+
     function updateKindFiltersVisibility() {
       if (kindFiltersWrapper) {
         if (currentFilter === 'kinder') {
@@ -2087,7 +2103,7 @@ async function initMyCollection() {
         }
       }
     }
-    
+
     if (searchInput) {
       searchInput.value = searchQuery;
       searchInput.oninput = debounce((e) => {
@@ -2097,33 +2113,18 @@ async function initMyCollection() {
         render();
       }, CONFIG.DEBOUNCE_DELAY);
     }
-    
+
     async function render() {
       let list = [...allSeries];
       const currentLang = localStorage.getItem("lang") || "ru";
-      
-      if (currentFilter !== "all") {
-        list = list.filter(s => s.manufacturer === currentFilter);
-      }
-      if (currentKindFilter !== "all" && currentFilter === 'kinder') {
-        if (currentKindFilter === '') {
-          list = list.filter(s => !s.kind || s.kind === '');
-        } else {
-          list = list.filter(s => s.kind === currentKindFilter);
-        }
-      }
+
       if (searchQuery) {
         const query = searchQuery.toLowerCase().trim();
-        
-        // Загружаем search.json (один раз)
         if (!window.searchIndex) {
           window.searchIndex = await loadSearch();
         }
-        
-        // Пробуем найти совпадения в коллекции через searchIndex
         const matchedSeriesIds = new Set();
-        
-        // 1. Поиск по сериям
+
         list.forEach(s => {
           const nameRu = (s.name || '').toLowerCase();
           const nameEn = (s.name_en || s.name || '').toLowerCase();
@@ -2132,21 +2133,49 @@ async function initMyCollection() {
             matchedSeriesIds.add(s.id);
           }
         });
-        
-        // 2. Поиск по фигуркам (только owned)
+
         window.searchIndex.forEach(item => {
-          if (!item.owned && !item.owned2) return; // Если есть в коллекции хотя бы один код
+          if (!item.owned && !item.owned2) return;
           const code = (item.code || '').toLowerCase();
           const code2 = (item.code2 || '').toLowerCase();
           const nameRu = (item.name || '').toLowerCase();
           const nameEn = (item.name_en || '').toLowerCase();
-          
           if (code.includes(query) || code2.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
             matchedSeriesIds.add(item.seriesId);
           }
         });
-		
-		        // 2b. Поиск по одиночным фигуркам
+
+        list = list.filter(s => matchedSeriesIds.has(s.id));
+      }
+
+      if (filterGroup) {
+        const available = new Set(list.map(s => s.manufacturer));
+        currentFilter = renderManufacturerFilters(
+          filterGroup, manufacturers, manufacturerOrder,
+          currentFilter, currentLang, available,
+          (id) => {
+            currentFilter = id;
+            filterState.mycollection.manufacturer = id;
+            saveFilterState(filterState);
+            render();
+          }
+        );
+      }
+
+      if (currentFilter !== "all") {
+        list = list.filter(s => s.manufacturer === currentFilter);
+      }
+
+      if (currentKindFilter !== "all" && currentFilter === 'kinder') {
+        if (currentKindFilter === '') {
+          list = list.filter(s => !s.kind || s.kind === '');
+        } else {
+          list = list.filter(s => s.kind === currentKindFilter);
+        }
+      }
+
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase().trim();
         if (!window.singlesIndex) {
           try {
             const sRes = await fetch(`${BASE_URL}/data/singles/index.json`);
@@ -2155,12 +2184,9 @@ async function initMyCollection() {
             window.singlesIndex = {};
           }
         }
-        
-        // Собираем совпадения среди одиночных фигурок
-        window.__matchedSingles = window.__matchedSingles || [];
+
+        window.__matchedSingles = [];
         const singleKeys = Object.keys(window.singlesIndex || {});
-        const singleMatches = [];
-        
         for (const m of singleKeys) {
           try {
             const r = await fetch(`${BASE_URL}/data/singles/${m}.json`);
@@ -2172,17 +2198,13 @@ async function initMyCollection() {
               const nameRu = (item.name || '').toLowerCase();
               const nameEn = (item.name_en || '').toLowerCase();
               if (code.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
-                singleMatches.push({ ...item, manufacturer: m });
+                window.__matchedSingles.push({ ...item, manufacturer: m });
               }
             });
           } catch (e) {}
         }
-        window.__matchedSingles = singleMatches;
-        
-        list = list.filter(s => matchedSeriesIds.has(s.id));
       }
-      
-      // ===== ОБНОВЛЕНИЕ ПРОГРЕССА С УЧЕТОМ ФИЛЬТРОВ =====
+
       let allOwned = 0, allTotal = 0;
       let sumOwnedFigs = 0, sumTotalFigs = 0;
       let sumOwnedExtras = 0, sumTotalExtras = 0;
@@ -2212,7 +2234,7 @@ async function initMyCollection() {
 
       const totalOwnedFiguresSpan = document.getElementById('totalOwnedFigures');
       const totalOwnedSeriesSpan = document.getElementById('totalOwnedSeries');
-      
+
       if (totalOwnedFiguresSpan) totalOwnedFiguresSpan.textContent = allOwned;
       if (totalOwnedSeriesSpan) totalOwnedSeriesSpan.textContent = list.length;
 
@@ -2244,58 +2266,54 @@ async function initMyCollection() {
         if (count) count.textContent = `${owned} / ${total}`;
         if (percentEl) percentEl.textContent = pct + '%';
       };
-      
+
       setTypeProgress('figures', sumOwnedFigs, sumTotalFigs);
       setTypeProgress('extras', sumOwnedExtras, sumTotalExtras);
       setTypeProgress('variants', sumOwnedVariants, sumTotalVariants);
 
-      
       grid.innerHTML = "";
       if (list.length === 0) {
         grid.innerHTML = '<p class="empty-message" data-i18n="empty_collection">В коллекции пока нет серий</p>';
         applyTranslations();
         return;
       }
-      
+
       list.forEach(s => {
         const a = document.createElement("a");
         a.href = `collection-series.html?id=${s.id}`;
         a.className = "catalog-card collection-card";
         const name = currentLang === 'en' && s.name_en ? s.name_en : s.name;
         const manufacturerName = manufacturers[s.manufacturer]?.[currentLang] || s.manufacturer;
-        
-        const collectionText = currentLang === 'ru' 
-          ? `В коллекции: ${s.calculatedOwned} шт. из ${s.calculatedTotal}` 
+
+        const collectionText = currentLang === 'ru'
+          ? `В коллекции: ${s.calculatedOwned} шт. из ${s.calculatedTotal}`
           : `In collection: ${s.calculatedOwned} pcs of ${s.calculatedTotal}`;
-        
-        // Проверка на полный сбор (100%)
+
         const isComplete = s.calculatedTotal > 0 && s.calculatedOwned === s.calculatedTotal;
-        
-        // ДОБАВЛЯЕМ КЛАСС is-complete ДЛЯ ЗОЛОТОЙ ОБВОДКИ
+
         if (isComplete) {
           a.classList.add('is-complete');
         }
 
         const imageUrl = s.cover ? `${BASE_URL}/${s.cover}` : 'images/placeholder.svg';
-        
+
         a.innerHTML = `
           <img src="${imageUrl}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='images/placeholder.svg'">
           <div class="card-body">
             <h3>${escapeHtml(name)}</h3>
             <div class="year">${escapeHtml(s.year)} · ${escapeHtml(manufacturerName)}</div>
             <div class="collection-stats">${escapeHtml(collectionText)}</div>
-            
+
             <div class="forsale-wrapper">
               ${s.forSaleCount > 0 ? `<div class="forsale-count">💰 ${currentLang === 'ru' ? 'Есть в продаже' : 'For sale'}</div>` : `<div class="forsale-count forsale-placeholder">&nbsp;</div>`}
             </div>
           </div>
         `;
         grid.appendChild(a);
-        
-        // ===== БЕЙДЖИ СОВПАДЕНИЙ ПО ФИГУРКАМ =====
+
         if (searchQuery && window.searchIndex) {
           const query = searchQuery.toLowerCase().trim();
-          const matchedFigures = window.searchIndex.filter(item => 
+          const matchedFigures = window.searchIndex.filter(item =>
             item.seriesId === s.id && item.owned &&
             (
               (item.code || '').toLowerCase().includes(query) ||
@@ -2303,17 +2321,17 @@ async function initMyCollection() {
               (item.name_en || '').toLowerCase().includes(query)
             )
           );
-          
+
           if (matchedFigures.length > 0) {
             const badgesHtml = matchedFigures.slice(0, 3).map(f => {
               const code = (f.code || '').trim();
               const count = code ? (window.__codeCounts[code.toLowerCase()] || 0) : 0;
               const isServiceType = f.type === 'inserts' || f.type === 'other';
               const isLink = code && count >= 2 && !isServiceType;
-              
+
               if (isLink) {
                 return `
-                  <a href="same-figures.html?code=${encodeURIComponent(code)}" 
+                  <a href="same-figures.html?code=${encodeURIComponent(code)}"
                      class="search-match-badge search-match-link"
                      title="${currentLang === 'ru' ? 'Найти все фигурки с этим кодом (' + count + ' шт.)' : 'Find all figures with this code (' + count + ' pcs)'}">
                     ${code ? `<b>${escapeHtml(code)}</b>` : ''}
@@ -2329,11 +2347,11 @@ async function initMyCollection() {
                 </span>
               `;
             }).join('');
-            
-            const moreHtml = matchedFigures.length > 3 
-              ? `<span class="search-match-more">+${matchedFigures.length - 3}</span>` 
+
+            const moreHtml = matchedFigures.length > 3
+              ? `<span class="search-match-more">+${matchedFigures.length - 3}</span>`
               : '';
-            
+
             a.querySelector('.card-body').insertAdjacentHTML('beforeend', `
               <div class="search-matches">${badgesHtml}${moreHtml}</div>
             `);
@@ -2342,7 +2360,7 @@ async function initMyCollection() {
       });
       applyTranslations();
     }
-    
+
     updateKindFiltersVisibility();
     render();
   } catch(error) {
@@ -2659,28 +2677,24 @@ if (host === 'vk') {
 async function initForSale() {
   const grid = document.getElementById("forsaleGrid");
   if (!grid) return;
-  
+
   try {
     await loadManufacturers();
     const manufacturers = await loadManufacturers();
     let currentLang = localStorage.getItem("lang") || "ru";
-    
-    // ===== ЗАГРУЗКА ЧЕРЕЗ FORSALE.JSON =====
+
     const allItems = await loadForsale();
-    
-    // Порядок в forsale.json (для сортировки «как в файле»)
+
     const forsaleIndexOrder = {};
     allItems.forEach((item, i) => { forsaleIndexOrder[item.id] = i; });
-    
-    // Разбиваем по типам
-    let figureItems = [];       // figure + single
+
+    let figureItems = [];
     let extraItems = [];
     let insertItems = [];
     let variantItems = [];
     let fullSeriesItems = [];
-    
+
     allItems.forEach(item => {
-      // ===== ПОЛНЫЕ СЕРИИ =====
       if (item.type === 'full') {
         const mappedFull = {
           id: item.id,
@@ -2705,8 +2719,6 @@ async function initForSale() {
         return;
       }
 
-      // ===== ФИГУРКИ, ВАРИАНТЫ, ДОПЫ, ВКЛАДЫШИ =====
-      // Добавляем одну карточку, если в продаже хотя бы один код
       if (item.forsale === true || item.forsale2 === true) {
         const mapped = {
           id: item.id,
@@ -2719,34 +2731,49 @@ async function initForSale() {
           seriesName_en: item.seriesName_en || '',
           seriesYear: item.seriesYear,
           manufacturer: item.manufacturer,
-          // Если продан код 1, берем цену 1, иначе цену 2
           price: item.forsale ? ((currentLang === 'en' && item.price_en) ? item.price_en : (item.price || '')) : ((currentLang === 'en' && item.price2_en) ? item.price2_en : (item.price2 || '')),
           condition: item.forsale ? ((currentLang === 'en' ? item.condition_en : item.condition) || '') : ((currentLang === 'en' ? item.condition2_en : item.condition2) || ''),
           type: item.type,
           code: item.code || '',
-          code2: item.code2 || '', // Сохраняем второй код
+          code2: item.code2 || '',
           forsale: item.forsale === true,
           forsale2: item.forsale2 === true,
           date_added: item.date_added || '',
           forsale_date: item.forsale_date || item.forsale_date2 || ''
         };
-        
+
         if (item.type === 'figure' || item.type === 'single') figureItems.push(mapped);
         else if (item.type === 'variant') variantItems.push(mapped);
         else if (item.type === 'extra') extraItems.push(mapped);
         else if (item.type === 'insert') insertItems.push(mapped);
       }
     });
-    
+
     let currentManufacturer = filterState.forsale.manufacturer || 'all';
     let currentSearch = filterState.forsale.search || '';
     let currentSort = filterState.forsale.sort || 'date-desc';
-    
+
     let figuresPage = 1, insertsPage = 1, seriesPage = 1;
-    
+
     const searchInput = document.getElementById("searchInput");
     const sortSelect = document.getElementById("sortSelect");
-    
+    const filterGroup = document.getElementById('forsaleFilterGroup') || document.querySelector('.filter-group');
+
+    if (filterGroup) {
+      const available = new Set(allItems.map(i => i.manufacturer));
+      currentManufacturer = renderManufacturerFilters(
+        filterGroup, manufacturers, manufacturerOrder,
+        currentManufacturer, currentLang, available,
+        (id) => {
+          currentManufacturer = id;
+          filterState.forsale.manufacturer = id;
+          saveFilterState(filterState);
+          figuresPage = 1; insertsPage = 1; seriesPage = 1;
+          renderItems();
+        }
+      );
+    }
+
     if (searchInput) {
       searchInput.value = currentSearch;
       searchInput.oninput = debounce((e) => {
@@ -2757,7 +2784,7 @@ async function initForSale() {
         renderItems();
       }, CONFIG.DEBOUNCE_DELAY);
     }
-    
+
     if (sortSelect) {
       sortSelect.value = currentSort;
       sortSelect.onchange = () => {
@@ -2768,15 +2795,14 @@ async function initForSale() {
         renderItems();
       };
     }
-    
-    // ===== ФИЛЬТР + СОРТИРОВКА =====
+
     function applyFiltersAndSort(items) {
       let filtered = [...items];
-      
+
       if (currentManufacturer !== 'all') {
         filtered = filtered.filter(i => i.manufacturer === currentManufacturer);
       }
-      
+
       if (currentSearch) {
         const query = currentSearch.toLowerCase();
         filtered = filtered.filter(i => {
@@ -2789,11 +2815,11 @@ async function initForSale() {
             i.code2 || '',
             i.seriesYear ? String(i.seriesYear) : ''
           ].join(' ').toLowerCase();
-          
+
           return textToSearch.includes(query);
         });
       }
-      
+
       if (currentSort === 'date-desc') {
         filtered.sort((a, b) => {
           const da = a.forsale_date || a.date_added || '';
@@ -2817,17 +2843,16 @@ async function initForSale() {
       } else if (currentSort === 'name-desc') {
         filtered.sort((a, b) => (b.name || '').localeCompare(a.name || ''));
       }
-      
+
       return filtered;
     }
-    
+
     function getFilteredFigures()  { return applyFiltersAndSort(figureItems); }
     function getFilteredVariants() { return applyFiltersAndSort(variantItems); }
     function getFilteredExtras()   { return applyFiltersAndSort(extraItems); }
     function getFilteredInserts()  { return applyFiltersAndSort(insertItems); }
     function getFilteredSeries()   { return applyFiltersAndSort(fullSeriesItems); }
-    
-    // ===== НЕДАВНО ДОБАВЛЕННОЕ =====
+
     function getRecentItems() {
       let all = [
         ...figureItems,
@@ -2836,26 +2861,24 @@ async function initForSale() {
         ...insertItems,
         ...fullSeriesItems
       ];
-      
-      // Сортируем по дате выставления — новые первыми
+
       all.sort((a, b) => {
         const da = a.forsale_date || a.date_added || '';
         const db = b.forsale_date || b.date_added || '';
         if (db !== da) return db.localeCompare(da);
         return (forsaleIndexOrder[a.id] ?? 99999) - (forsaleIndexOrder[b.id] ?? 99999);
       });
-      
+
       return all.slice(0, CONFIG.RECENT_COUNT);
     }
-    
-    // ===== ПАГИНАЦИЯ =====
+
     function renderPagination(totalItems, currentPage, itemsPerPage, type) {
       const totalPages = Math.ceil(totalItems / itemsPerPage);
       if (totalPages <= 1) return null;
-      
+
       const container = document.createElement('div');
       container.className = 'pagination';
-      
+
       const prevBtn = document.createElement('button');
       prevBtn.className = 'page-btn';
       prevBtn.textContent = '‹';
@@ -2870,13 +2893,13 @@ async function initForSale() {
         renderItems();
       };
       container.appendChild(prevBtn);
-      
+
       let startPage = Math.max(1, currentPage - 2);
       let endPage = Math.min(totalPages, startPage + 4);
       if (endPage - startPage < 4) {
         startPage = Math.max(1, endPage - 4);
       }
-      
+
       for (let i = startPage; i <= endPage; i++) {
         const btn = document.createElement('button');
         btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
@@ -2892,7 +2915,7 @@ async function initForSale() {
         };
         container.appendChild(btn);
       }
-      
+
       const nextBtn = document.createElement('button');
       nextBtn.className = 'page-btn';
       nextBtn.textContent = '›';
@@ -2907,19 +2930,18 @@ async function initForSale() {
         renderItems();
       };
       container.appendChild(nextBtn);
-      
+
       return container;
     }
-    
-    // ===== КАРТОЧКА ТОВАРА =====
+
     function createItemCard(item) {
       const div = document.createElement('div');
       div.className = 'forsale-item-card';
       if (item.type === 'full') div.classList.add('full-series-card');
       if (item.type === 'single') div.classList.add('single-figure-card');
-      
+
       const manufacturerName = manufacturers[item.manufacturer]?.[currentLang] || item.manufacturer;
-      
+
       const typeLabels = {
         'figure': currentLang === 'ru' ? 'Фигурка' : 'Figure',
         'variant': currentLang === 'ru' ? 'Вариант' : 'Variant',
@@ -2928,10 +2950,9 @@ async function initForSale() {
         'full': currentLang === 'ru' ? 'Полная серия' : 'Full series',
         'single': currentLang === 'ru' ? 'Без серии' : 'No series'
       };
-      
+
       const imageUrl = item.image ? `${BASE_URL}/${item.image}` : 'images/placeholder.svg';
-      
-      // ===== ПРАВИЛЬНАЯ ССЫЛКА ПО ТИПУ =====
+
       let linkUrl;
       if (item.type === 'full') {
         linkUrl = `lot.html?id=${encodeURIComponent(item.seriesId)}`;
@@ -2940,8 +2961,7 @@ async function initForSale() {
       } else {
         linkUrl = `figure.html?series=${encodeURIComponent(item.seriesId)}&fig=${encodeURIComponent(item.id)}`;
       }
-      
-      // ===== БЛОК СЕРИИ =====
+
       const seriesBlockHtml = item.type === 'single'
         ? `
           <div class="forsale-item-series">
@@ -2963,7 +2983,7 @@ async function initForSale() {
             </div>
           </div>
         `;
-      
+
       div.innerHTML = `
         <a href="${linkUrl}">
           <img src="${imageUrl}" alt="${escapeHtml(item.name || '')}" loading="lazy" onerror="this.src='images/placeholder.svg'">
@@ -2974,140 +2994,130 @@ async function initForSale() {
           </div>
           <div class="forsale-item-tags">
             <span class="tag tag-primary">${escapeHtml(typeLabels[item.type] || item.type)}</span>
-            ${item.forsale && item.code 
-              ? `<span class="tag tag-code">${escapeHtml(item.code)}</span>` 
+            ${item.forsale && item.code
+              ? `<span class="tag tag-code">${escapeHtml(item.code)}</span>`
               : `<span class="tag tag-code" style="visibility: hidden;">—</span>`}
-            ${item.forsale2 && item.code2 
-              ? `<span class="tag tag-code tag-code2" style="background:#dbeafe; color:#1e40af;">${escapeHtml(item.code2)}</span>` 
+            ${item.forsale2 && item.code2
+              ? `<span class="tag tag-code tag-code2" style="background:#dbeafe; color:#1e40af;">${escapeHtml(item.code2)}</span>`
               : `<span class="tag tag-code" style="visibility: hidden;">—</span>`}
             ${item.condition ? `<span class="tag tag-condition">⚠️ ${escapeHtml(item.condition)}</span>` : ''}
           </div>
           ${seriesBlockHtml}
         </div>
       `;
-      
+
       return div;
     }
-    
-    // ===== ФИЛЬТРЫ ПРОИЗВОДИТЕЛЕЙ =====
-    const filterGroup = document.getElementById('forsaleFilterGroup') || document.querySelector('.filter-group');
-    if (filterGroup) {
-      const uniqueMans = [...new Set(allItems.map(i => i.manufacturer))];
-      const sortedMans = manufacturerOrder.filter(m => uniqueMans.includes(m));
-      
-      filterGroup.innerHTML = '';
-      
-      const allBtn = document.createElement('button');
-      allBtn.className = 'filter-btn' + (currentManufacturer === 'all' ? ' active' : '');
-      allBtn.dataset.filter = 'all';
-      allBtn.textContent = currentLang === 'ru' ? 'Все' : 'All';
-      filterGroup.appendChild(allBtn);
-      
-      sortedMans.forEach(m => {
-        const displayName = manufacturers[m]?.[currentLang] || m;
-        const btn = document.createElement('button');
-        btn.className = 'filter-btn' + (currentManufacturer === m ? ' active' : '');
-        btn.dataset.filter = m;
-        btn.textContent = displayName;
-        filterGroup.appendChild(btn);
-      });
-      
-      filterGroup.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.onclick = () => {
-          filterGroup.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentManufacturer = btn.dataset.filter;
-          filterState.forsale.manufacturer = currentManufacturer;
-          saveFilterState(filterState);
-          figuresPage = 1; insertsPage = 1; seriesPage = 1;
-          renderItems();
-        };
-      });
-    }
-    
-    // ===== РЕНДЕР =====
+
     function renderItems() {
+      let allForFilters = [
+        ...figureItems, ...variantItems, ...extraItems,
+        ...insertItems, ...fullSeriesItems
+      ];
+
+      if (currentSearch) {
+        const query = currentSearch.toLowerCase();
+        allForFilters = allForFilters.filter(i => {
+          const text = [
+            i.name || '', i.name_en || '',
+            i.seriesName || '', i.seriesName_en || '',
+            i.code || '', i.code2 || '',
+            i.seriesYear ? String(i.seriesYear) : ''
+          ].join(' ').toLowerCase();
+          return text.includes(query);
+        });
+      }
+
+      if (filterGroup) {
+        const available = new Set(allForFilters.map(i => i.manufacturer));
+        currentManufacturer = renderManufacturerFilters(
+          filterGroup, manufacturers, manufacturerOrder,
+          currentManufacturer, currentLang, available,
+          (id) => {
+            currentManufacturer = id;
+            filterState.forsale.manufacturer = id;
+            saveFilterState(filterState);
+            figuresPage = 1; insertsPage = 1; seriesPage = 1;
+            renderItems();
+          }
+        );
+      }
+
       const figures = getFilteredFigures();
       const variants = getFilteredVariants();
       const extras = getFilteredExtras();
       const inserts = getFilteredInserts();
       const series = getFilteredSeries();
       const recent = getRecentItems();
-      
-      // ===== ОБЩИЙ СПИСОК: фигурки (вкл. single) + варианты + допы =====
+
       const mainItems = [...figures, ...variants, ...extras];
-      
+
       const totalFigures = document.getElementById('totalFiguresForSale');
       const totalSeries = document.getElementById('totalSeriesForSale');
       if (totalFigures) totalFigures.textContent = mainItems.length + inserts.length;
       if (totalSeries) totalSeries.textContent = series.length;
-      
+
       grid.innerHTML = '';
-      
-      // ===== ОСНОВНОЙ РАЗДЕЛ: ТОВАРЫ =====
+
       if (mainItems.length > 0) {
         const totalPages = Math.ceil(mainItems.length / CONFIG.ITEMS_PER_PAGE);
         if (figuresPage > totalPages) figuresPage = totalPages || 1;
         const start = (figuresPage - 1) * CONFIG.ITEMS_PER_PAGE;
         const end = start + CONFIG.ITEMS_PER_PAGE;
         const paginated = mainItems.slice(start, end);
-        
+
         const divider = document.createElement('div');
         divider.className = 'section-divider';
         divider.innerHTML = `📦 ${currentLang === 'ru' ? 'Товары' : 'Items'} <span class="badge">${mainItems.length}</span>`;
         grid.appendChild(divider);
         paginated.forEach(item => grid.appendChild(createItemCard(item)));
-        
+
         if (totalPages > 1) {
           const pag = renderPagination(mainItems.length, figuresPage, CONFIG.ITEMS_PER_PAGE, 'figures');
           if (pag) grid.appendChild(pag);
         }
       }
-      
-      // ===== ВКЛАДЫШИ (отдельный раздел) =====
+
       if (inserts.length > 0) {
         const totalPages = Math.ceil(inserts.length / CONFIG.ITEMS_PER_PAGE);
         if (insertsPage > totalPages) insertsPage = totalPages || 1;
         const start = (insertsPage - 1) * CONFIG.ITEMS_PER_PAGE;
         const end = start + CONFIG.ITEMS_PER_PAGE;
         const paginated = inserts.slice(start, end);
-        
+
         const divider = document.createElement('div');
         divider.className = 'section-divider';
         divider.innerHTML = `📄 ${currentLang === 'ru' ? 'Вкладыши' : 'Inserts'} <span class="badge">${inserts.length}</span>`;
         grid.appendChild(divider);
         paginated.forEach(item => grid.appendChild(createItemCard(item)));
-        
+
         if (totalPages > 1) {
           const pag = renderPagination(inserts.length, insertsPage, CONFIG.ITEMS_PER_PAGE, 'inserts');
           if (pag) grid.appendChild(pag);
         }
       }
-      
-      // ===== ПОЛНЫЕ СЕРИИ (отдельный раздел) =====
+
       if (series.length > 0) {
         const totalPages = Math.ceil(series.length / CONFIG.ITEMS_PER_PAGE);
         if (seriesPage > totalPages) seriesPage = totalPages || 1;
         const start = (seriesPage - 1) * CONFIG.ITEMS_PER_PAGE;
         const end = start + CONFIG.ITEMS_PER_PAGE;
         const paginated = series.slice(start, end);
-        
+
         const divider = document.createElement('div');
         divider.className = 'section-divider';
         divider.innerHTML = `📚 ${currentLang === 'ru' ? 'Полные серии' : 'Full series'} <span class="badge">${series.length}</span>`;
         grid.appendChild(divider);
         paginated.forEach(item => grid.appendChild(createItemCard(item)));
-        
+
         if (totalPages > 1) {
           const pag = renderPagination(series.length, seriesPage, CONFIG.ITEMS_PER_PAGE, 'series');
           if (pag) grid.appendChild(pag);
         }
       }
-      
-      // ===== НЕДАВНО ДОБАВЛЕННОЕ =====
-      // Показываем ТОЛЬКО когда нет поиска и производитель "все"
+
       const showRecent = !currentSearch && currentManufacturer === 'all';
-      
+
       if (showRecent && recent.length > 0) {
         const divider = document.createElement('div');
         divider.className = 'section-divider';
@@ -3115,13 +3125,12 @@ async function initForSale() {
         grid.appendChild(divider);
         recent.forEach(item => grid.appendChild(createItemCard(item)));
       }
-      
-      // ===== ЕСЛИ НИЧЕГО НЕТ =====
+
       if (mainItems.length === 0 && inserts.length === 0 && series.length === 0 && recent.length === 0) {
         grid.innerHTML = '<p class="empty-message">' + (currentLang === 'ru' ? 'Нет товаров в продаже' : 'No items for sale') + '</p>';
       }
     }
-    
+
     renderItems();
   } catch(error) {
     console.error('Ошибка инициализации for sale:', error);
@@ -5220,21 +5229,20 @@ async function initFigures() {
   const grid = document.getElementById('figuresGrid');
   const subtitle = document.getElementById('figuresSubtitle');
   if (!grid) return;
-  
+
   const currentLang = localStorage.getItem("lang") || "ru";
-  const ITEMS_PER_PAGE = 24;   // ← сколько фигурок на странице
-  
+  const ITEMS_PER_PAGE = 24;
+
   try {
     await loadManufacturers();
     const manufacturers = await loadManufacturers();
-    
-const [searchIndex, singlesIndex] = await Promise.all([
-  loadSearch(),
-  fetch(`${BASE_URL}/data/singles/index.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-]);
-await loadData(); // ← отдельным вызовом
-    
-    // Фигурки из серий (figures, extras, variants — без inserts и other)
+
+    const [searchIndex, singlesIndex] = await Promise.all([
+      loadSearch(),
+      fetch(`${BASE_URL}/data/singles/index.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+    ]);
+    await loadData();
+
     const figuresFromSeries = searchIndex
       .filter(item => item.type === 'figures' || item.type === 'extras' || item.type === 'variants')
       .map(item => ({
@@ -5243,8 +5251,7 @@ await loadData(); // ← отдельным вызовом
         year: item.seriesYear,
         hasInsert: !!findInsertForFigure(searchIndex, item)
       }));
-    
-    // Одиночные фигурки
+
     let singlesFigures = [];
     const singleKeys = Object.keys(singlesIndex || {});
     for (const m of singleKeys) {
@@ -5254,7 +5261,6 @@ await loadData(); // ← отдельным вызовом
         const arr = await res.json();
         if (!Array.isArray(arr)) continue;
         arr.forEach(item => {
-          // Проверяем и новый массив inserts, и старый одиночный insert
           const itemInserts = Array.isArray(item.inserts) ? item.inserts : (item.insert ? [item.insert] : []);
           singlesFigures.push({
             ...item,
@@ -5270,48 +5276,28 @@ await loadData(); // ← отдельным вызовом
         console.warn('Ошибка загрузки singles/', m, e);
       }
     }
-    
+
     const allFigures = [...figuresFromSeries, ...singlesFigures];
-    
-    // Фильтры производителей
-    const uniqueManufacturers = [...new Set(allFigures.map(f => f.manufacturer))];
-    const sortedManufacturers = manufacturerOrder.filter(m => uniqueManufacturers.includes(m));
-    
+
     let currentFilter = 'all';
     let currentSort = 'date-desc';
     let searchQuery = '';
     let currentPage = 1;
-    
+
     const filterGroup = document.getElementById('figuresFilterGroup');
     if (filterGroup) {
-      filterGroup.innerHTML = '';
-      
-      const allBtn = document.createElement('button');
-      allBtn.className = 'filter-btn active';
-      allBtn.dataset.filter = 'all';
-      allBtn.textContent = currentLang === 'ru' ? 'Все' : 'All';
-      filterGroup.appendChild(allBtn);
-      
-      sortedManufacturers.forEach(m => {
-        const displayName = manufacturers[m]?.[currentLang] || m;
-        const btn = document.createElement('button');
-        btn.className = 'filter-btn';
-        btn.dataset.filter = m;
-        btn.textContent = displayName;
-        filterGroup.appendChild(btn);
-      });
-      
-      filterGroup.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.onclick = () => {
-          filterGroup.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentFilter = btn.dataset.filter;
+      const available = new Set(allFigures.map(f => f.manufacturer));
+      currentFilter = renderManufacturerFilters(
+        filterGroup, manufacturers, manufacturerOrder,
+        currentFilter, currentLang, available,
+        (id) => {
+          currentFilter = id;
           currentPage = 1;
           render();
-        };
-      });
+        }
+      );
     }
-    
+
     const sortSelect = document.getElementById('sortSelect');
     if (sortSelect) {
       sortSelect.value = currentSort;
@@ -5321,7 +5307,7 @@ await loadData(); // ← отдельным вызовом
         render();
       };
     }
-    
+
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
       searchInput.oninput = debounce((e) => {
@@ -5330,18 +5316,14 @@ await loadData(); // ← отдельным вызовом
         render();
       }, CONFIG.DEBOUNCE_DELAY);
     }
-    
-    // ===== ПАГИНАЦИЯ =====
-    // ===== ПАГИНАЦИЯ =====
-    // ВАЖНО: currentPage — НЕ параметр, а внешняя переменная initFigures.
-    // Поэтому меняем её напрямую, иначе изменения теряются.
+
     function renderPagination(totalItems, itemsPerPage) {
       const totalPages = Math.ceil(totalItems / itemsPerPage);
       if (totalPages <= 1) return null;
-      
+
       const container = document.createElement('div');
       container.className = 'pagination';
-      
+
       const prevBtn = document.createElement('button');
       prevBtn.className = 'page-btn';
       prevBtn.textContent = '‹';
@@ -5356,18 +5338,18 @@ await loadData(); // ← отдельным вызовом
         }
       });
       container.appendChild(prevBtn);
-      
+
       let startPage = Math.max(1, currentPage - 2);
       let endPage = Math.min(totalPages, startPage + 4);
       if (endPage - startPage < 4) startPage = Math.max(1, endPage - 4);
-      
+
       for (let i = startPage; i <= endPage; i++) {
         const btn = document.createElement('button');
         btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
         btn.textContent = i;
         btn.dataset.page = i;
         btn.type = 'button';
-        
+
         (function(pageNum) {
           btn.addEventListener('click', function(e) {
             e.preventDefault();
@@ -5376,10 +5358,10 @@ await loadData(); // ← отдельным вызовом
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         })(i);
-        
+
         container.appendChild(btn);
       }
-      
+
       const nextBtn = document.createElement('button');
       nextBtn.className = 'page-btn';
       nextBtn.textContent = '›';
@@ -5394,32 +5376,43 @@ await loadData(); // ← отдельным вызовом
         }
       });
       container.appendChild(nextBtn);
-      
+
       return container;
     }
-    
+
     function render() {
       let list = [...allFigures];
-      
-      if (currentFilter !== 'all') {
-        list = list.filter(f => f.manufacturer === currentFilter);
-      }
-      
+
       if (searchQuery) {
         const q = searchQuery;
-        list = list.filter(f => 
+        list = list.filter(f =>
           (f.code || '').toLowerCase().includes(q) ||
           (f.code2 || '').toLowerCase().includes(q) ||
           (f.name || '').toLowerCase().includes(q) ||
           (f.name_en || '').toLowerCase().includes(q)
         );
       }
-      
-      // Порядок серий по index.json
+
+      if (filterGroup) {
+        const available = new Set(list.map(f => f.manufacturer));
+        currentFilter = renderManufacturerFilters(
+          filterGroup, manufacturers, manufacturerOrder,
+          currentFilter, currentLang, available,
+          (id) => {
+            currentFilter = id;
+            currentPage = 1;
+            render();
+          }
+        );
+      }
+
+      if (currentFilter !== 'all') {
+        list = list.filter(f => f.manufacturer === currentFilter);
+      }
+
       const seriesOrder = {};
       (window.seriesIndex || []).forEach((s, i) => { seriesOrder[s.id] = i; });
 
-      // Сортировка
       if (currentSort === 'date-desc') {
         list.sort((a, b) => {
           const da = a.date_added || '';
@@ -5443,45 +5436,43 @@ await loadData(); // ← отдельным вызовом
       } else if (currentSort === 'year-desc') {
         list.sort((a, b) => (b.year || 0) - (a.year || 0));
       }
-      
+
       if (subtitle) {
         subtitle.textContent = currentLang === 'ru'
           ? `Найдено фигурок: ${list.length}`
           : `Figures found: ${list.length}`;
       }
-      
+
       grid.innerHTML = '';
-      
+
       if (list.length === 0) {
         grid.innerHTML = `<p class="empty-message">${currentLang === 'ru' ? 'Ничего не найдено' : 'Nothing found'}</p>`;
         return;
       }
-      
-      // Пагинация
+
       const start = (currentPage - 1) * ITEMS_PER_PAGE;
       const end = start + ITEMS_PER_PAGE;
       const paginated = list.slice(start, end);
-      
+
       paginated.forEach(item => {
         const card = document.createElement('a');
-        
+
         if (item.fromSeries) {
           card.href = `figure.html?series=${encodeURIComponent(item.seriesId)}&fig=${encodeURIComponent(item.id)}`;
         } else {
           card.href = `single-figure.html?id=${encodeURIComponent(item.id)}&manufacturer=${encodeURIComponent(item.manufacturer)}`;
         }
-        
+
         card.className = 'figure-catalog-card';
-        
+
         let name = currentLang === 'en' && item.name_en ? item.name_en : item.name;
-        
-        // Если имя фигурки — просто цифра или дефолтное — дополняем названием серии
+
         const isNumericName = /^\d+$/.test((name || '').trim());
         const isDefaultName = /^(Фигурка|Figure|Доп|Extra|Вариант|Variant)\s+\d+$/i.test((name || '').trim());
-        
+
         if (item.fromSeries && (isNumericName || isDefaultName)) {
-          const seriesName = currentLang === 'en' && item.seriesName_en 
-            ? item.seriesName_en 
+          const seriesName = currentLang === 'en' && item.seriesName_en
+            ? item.seriesName_en
             : item.seriesName;
           if (isNumericName) {
             name = `${name} · ${seriesName}`;
@@ -5490,51 +5481,50 @@ await loadData(); // ← отдельным вызовом
             name = numMatch ? `${seriesName} · ${numMatch[0]}` : seriesName;
           }
         }
-        
+
         const imageUrl = item.image ? `${BASE_URL}/${item.image}` : 'images/placeholder.svg';
         const manufacturerName = manufacturers[item.manufacturer]?.[currentLang] || item.manufacturer;
-        
-const typeLabels = {
-  'figures': { ru: 'Фигурка', en: 'Figure' },
-  'extras':  { ru: 'Доп',     en: 'Extra' },
-  'variants':{ ru: 'Вариант', en: 'Variant' }
-};
-const typeLabel = typeLabels[item.type]?.[currentLang] || '';
 
-card.innerHTML = `
-  <div class="figure-catalog-image">
-    <img src="${imageUrl}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='images/placeholder.svg'">
-    ${item.hasInsert ? `<div class="figure-catalog-insert-badge" title="${currentLang === 'ru' ? 'Есть вкладыш' : 'Has insert'}">📄</div>` : ''}
-  </div>
-  <div class="figure-catalog-body">
-    <div class="figure-catalog-name">${escapeHtml(name)}</div>
-    <div class="figure-catalog-codes">
-      ${typeLabel ? `<span class="figure-catalog-type">${typeLabel}</span>` : ''}
-      ${item.code ? `<span class="figure-catalog-code">${escapeHtml(item.code)}</span>` : ''}
-      ${item.code2 ? `<span class="figure-catalog-code figure-catalog-code2">${escapeHtml(item.code2)}</span>` : ''}
-    </div>
-    <div class="figure-catalog-meta">
-      ${item.fromSeries 
-        ? `<a href="series.html?id=${encodeURIComponent(item.seriesId)}" class="figure-catalog-series-link">${escapeHtml(currentLang === 'en' && item.seriesName_en ? item.seriesName_en : item.seriesName)}</a>`
-        : `<span class="figure-catalog-single">${currentLang === 'ru' ? 'Без серии' : 'No series'}</span>`
-      }
-    </div>
-    <div class="figure-catalog-meta-second">
-      ${escapeHtml(item.year || '')} · ${escapeHtml(manufacturerName)}
-    </div>
-  </div>
-`;
-        
+        const typeLabels = {
+          'figures': { ru: 'Фигурка', en: 'Figure' },
+          'extras':  { ru: 'Доп',     en: 'Extra' },
+          'variants':{ ru: 'Вариант', en: 'Variant' }
+        };
+        const typeLabel = typeLabels[item.type]?.[currentLang] || '';
+
+        card.innerHTML = `
+          <div class="figure-catalog-image">
+            <img src="${imageUrl}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.src='images/placeholder.svg'">
+            ${item.hasInsert ? `<div class="figure-catalog-insert-badge" title="${currentLang === 'ru' ? 'Есть вкладыш' : 'Has insert'}">📄</div>` : ''}
+          </div>
+          <div class="figure-catalog-body">
+            <div class="figure-catalog-name">${escapeHtml(name)}</div>
+            <div class="figure-catalog-codes">
+              ${typeLabel ? `<span class="figure-catalog-type">${typeLabel}</span>` : ''}
+              ${item.code ? `<span class="figure-catalog-code">${escapeHtml(item.code)}</span>` : ''}
+              ${item.code2 ? `<span class="figure-catalog-code figure-catalog-code2">${escapeHtml(item.code2)}</span>` : ''}
+            </div>
+            <div class="figure-catalog-meta">
+              ${item.fromSeries
+                ? `<a href="series.html?id=${encodeURIComponent(item.seriesId)}" class="figure-catalog-series-link">${escapeHtml(currentLang === 'en' && item.seriesName_en ? item.seriesName_en : item.seriesName)}</a>`
+                : `<span class="figure-catalog-single">${currentLang === 'ru' ? 'Без серии' : 'No series'}</span>`
+              }
+            </div>
+            <div class="figure-catalog-meta-second">
+              ${escapeHtml(item.year || '')} · ${escapeHtml(manufacturerName)}
+            </div>
+          </div>
+        `;
+
         grid.appendChild(card);
       });
-      
-      // Пагинация внизу
+
       const pag = renderPagination(list.length, ITEMS_PER_PAGE);
       if (pag) grid.appendChild(pag);
-      
+
       applyTranslations();
     }
-    
+
     render();
   } catch (error) {
     console.error('Ошибка загрузки каталога фигурок:', error);

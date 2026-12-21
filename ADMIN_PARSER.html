@@ -465,6 +465,7 @@ function reparseAllNames() {
         if (names.en && isPlaceholder(item.name_en, kind)) { item.name_en = names.en; touched = true; }
         if (names.code && !item.code) { item.code = names.code; touched = true; }
         if (names.code2 && !item.code2) { item.code2 = names.code2; touched = true; }
+		if (names.code && !item.code) { item.code = names.code; touched = true; }
         if (touched) changed++;
       });
     });
@@ -652,6 +653,23 @@ function buildIndexEntry(series) {
   };
 }
 
+
+// Возвращает { inIndex:boolean, inBatch:boolean } — есть ли ID в index.json и/или в текущей загрузке
+function getIdDuplicateInfo(series) {
+  const res = { inIndex:false, inBatch:false };
+  if (!series.id) return res;
+
+  if (existingIndex.length && existingIndex.some(e => e && e.id === series.id)) {
+    res.inIndex = true;
+  }
+
+  const sameInList = seriesList.filter(s => s && s.id === series.id).length;
+  if (sameInList > 1) res.inBatch = true;
+
+  return res;
+}
+
+
 // ============================================================
 // РЕНДЕР
 // ============================================================
@@ -672,10 +690,17 @@ function renderAll() {
   const validCount = seriesList.filter(isValidSeries).length;
   const invalidCount = seriesList.length - validCount;
 
+  const dupInIndex = seriesList.filter(isValidSeries).filter(s => getIdDuplicateInfo(s).inIndex).length;
+  const dupInBatch = seriesList.filter(isValidSeries).filter(s => getIdDuplicateInfo(s).inBatch).length;
+  const dupNote = [];
+  if (dupInIndex) dupNote.push(`${dupInIndex} ${plural(dupInIndex,'серия','серии','серий')} с ID из data/index.json`);
+  if (dupInBatch) dupNote.push(`${dupInBatch} ${plural(dupInBatch,'серия','серии','серий')} с дублем ID в загрузке`);
+  const dupHtml = dupNote.length ? `<br>ℹ️ Предупреждения: ${dupNote.join(', ')}.` : '';
+
   if (invalidCount > 0) {
-    summary.innerHTML = `<div class="summary">⚠️ ${invalidCount} ${plural(invalidCount,'серия','серии','серий')} с ошибками — ${plural(invalidCount,'она','они','они')} не ${plural(invalidCount,'попадёт','попадут','попадут')} в экспорт. Всего валидных: ${validCount}.</div>`;
+    summary.innerHTML = `<div class="summary">⚠️ ${invalidCount} ${plural(invalidCount,'серия','серии','серий')} с ошибками — ${plural(invalidCount,'она','они','они')} не ${plural(invalidCount,'попадёт','попадут','попадут')} в экспорт. Всего валидных: ${validCount}.${dupHtml}</div>`;
   } else {
-    summary.innerHTML = `<div class="summary ok">✅ Все ${validCount} ${plural(validCount,'серия','серии','серий')} валидны — можно экспортировать.</div>`;
+    summary.innerHTML = `<div class="summary ok">✅ Все ${validCount} ${plural(validCount,'серия','серии','серий')} валидны — можно экспортировать.${dupHtml}</div>`;
   }
 
   globalActions.style.display = 'block';
@@ -709,6 +734,14 @@ function renderSeriesCard(s, si) {
   const errBlock = isError
     ? `<div class="err">❌ ${errors.map(escapeHtml).join('<br>❌ ')}</div>`
     : '';
+	
+  const dup = getIdDuplicateInfo(s);
+  const idWarnParts = [];
+  if (dup.inIndex) idWarnParts.push(`ID <code>${escapeHtml(s.id)}</code> уже есть в data/index.json — при экспорте запись в index.json будет пропущена (файл серии в ZIP попадёт).`);
+  if (dup.inBatch) idWarnParts.push(`ID <code>${escapeHtml(s.id)}</code> дублируется в текущей загрузке (несколько серий с одинаковым ID).`);
+  const idWarnBlock = idWarnParts.length
+    ? `<div class="warn">⚠️ ${idWarnParts.join('<br>⚠️ ')}</div>`
+    : '';
 
   const manufOptions = Object.entries(manufacturersData)
     .sort((a,b) => a[1].ru.localeCompare(b[1].ru))
@@ -729,7 +762,7 @@ function renderSeriesCard(s, si) {
 
   return `
     <div class="card ${isError?'error-card':''}" data-si="${si}">
-      ${folderWarn}${errBlock}
+      ${folderWarn}${errBlock}${idWarnBlock}
 
       <h3>${isError ? '❌' : '✅'} ${escapeHtml(s.name || s._folderName)}${kindBadge}</h3>
 
