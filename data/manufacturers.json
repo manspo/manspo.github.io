@@ -242,5 +242,9 @@
   "migros": {
     "ru": "Мигрос",
     "en": "Migros"
+  },
+  "metro": {
+    "ru": "Метро",
+    "en": "Metro"
   }
  }
