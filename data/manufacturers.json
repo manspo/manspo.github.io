@@ -246,5 +246,9 @@
   "metro": {
     "ru": "Метро",
     "en": "Metro"
+  },
+  "eismann": {
+    "ru": "Айсман",
+    "en": "Eismann"
   }
  }

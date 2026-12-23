@@ -690,12 +690,20 @@ function renderAll() {
   const validCount = seriesList.filter(isValidSeries).length;
   const invalidCount = seriesList.length - validCount;
 
-  const dupInIndex = seriesList.filter(isValidSeries).filter(s => getIdDuplicateInfo(s).inIndex).length;
-  const dupInBatch = seriesList.filter(isValidSeries).filter(s => getIdDuplicateInfo(s).inBatch).length;
+  const dupIndexSeries = seriesList.filter(isValidSeries).filter(s => getIdDuplicateInfo(s).inIndex);
+  const dupBatchSeries = seriesList.filter(isValidSeries).filter(s => getIdDuplicateInfo(s).inBatch);
   const dupNote = [];
-  if (dupInIndex) dupNote.push(`${dupInIndex} ${plural(dupInIndex,'серия','серии','серий')} с ID из data/index.json`);
-  if (dupInBatch) dupNote.push(`${dupInBatch} ${plural(dupInBatch,'серия','серии','серий')} с дублем ID в загрузке`);
-  const dupHtml = dupNote.length ? `<br>ℹ️ Предупреждения: ${dupNote.join(', ')}.` : '';
+  if (dupIndexSeries.length) {
+    const list = dupIndexSeries.map(s => `<code>${escapeHtml(s.id)}</code>`).join(', ');
+    dupNote.push(`${dupIndexSeries.length} ${plural(dupIndexSeries.length,'серия','серии','серий')} с ID из data/index.json: ${list}`);
+  }
+  if (dupBatchSeries.length) {
+    const list = dupBatchSeries.map(s => `<code>${escapeHtml(s.id)}</code>`).join(', ');
+    dupNote.push(`${dupBatchSeries.length} ${plural(dupBatchSeries.length,'серия','серии','серий')} с дублем ID в загрузке: ${list}`);
+  }
+  const dupHtml = dupNote.length
+    ? `<br>ℹ️ Предупреждения:<br>• ${dupNote.join('<br>• ')}`
+    : '';
 
   if (invalidCount > 0) {
     summary.innerHTML = `<div class="summary">⚠️ ${invalidCount} ${plural(invalidCount,'серия','серии','серий')} с ошибками — ${plural(invalidCount,'она','они','они')} не ${plural(invalidCount,'попадёт','попадут','попадут')} в экспорт. Всего валидных: ${validCount}.${dupHtml}</div>`;

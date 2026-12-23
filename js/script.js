@@ -173,6 +173,21 @@ function debounce(fn, delay = CONFIG.DEBOUNCE_DELAY) {
   };
 }
 
+// ===== НОРМАЛИЗАЦИЯ ПОИСКА =====
+function normalizeSearch(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я0-9]/gi, '');
+}
+
+function matchesSearch(text, query) {
+  const nText = normalizeSearch(text);
+  const nQuery = normalizeSearch(query);
+  if (!nQuery) return true;
+  return nText.includes(nQuery);
+}
+
 /**
  * Пересобирает кнопки производителей, оставляя только тех,
  * у кого есть совпадения в текущем списке (после поиска).
@@ -1761,27 +1776,29 @@ async function initCatalog() {
       const currentLang = localStorage.getItem("lang") || "ru";
 
       if (searchQuery) {
-        const query = searchQuery.toLowerCase().trim();
+        const query = searchQuery;
         if (!window.searchIndex) {
           window.searchIndex = await loadSearch();
         }
         const matchedSeriesIds = new Set();
 
         list.forEach(s => {
-          const nameRu = (s.name || '').toLowerCase();
-          const nameEn = (s.name_en || s.name || '').toLowerCase();
-          const yearStr = (s.year || '').toString();
-          if (nameRu.includes(query) || nameEn.includes(query) || yearStr.includes(query)) {
+          if (
+            matchesSearch(s.name, query) ||
+            matchesSearch(s.name_en || s.name, query) ||
+            matchesSearch(s.year, query)
+          ) {
             matchedSeriesIds.add(s.id);
           }
         });
 
         window.searchIndex.forEach(item => {
-          const code = (item.code || '').toLowerCase();
-          const code2 = (item.code2 || '').toLowerCase();
-          const nameRu = (item.name || '').toLowerCase();
-          const nameEn = (item.name_en || '').toLowerCase();
-          if (code.includes(query) || code2.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
+          if (
+            matchesSearch(item.code, query) ||
+            matchesSearch(item.code2, query) ||
+            matchesSearch(item.name, query) ||
+            matchesSearch(item.name_en, query)
+          ) {
             matchedSeriesIds.add(item.seriesId);
           }
         });
@@ -1819,7 +1836,7 @@ async function initCatalog() {
       window.__matchedSingles = [];
 
       if (searchQuery) {
-        const query = searchQuery.toLowerCase().trim();
+        const query = searchQuery;
         const singleKeys = Object.keys(window.__singlesIndex || {});
         for (const m of singleKeys) {
           try {
@@ -1828,11 +1845,12 @@ async function initCatalog() {
             const arr = await r.json();
             if (!Array.isArray(arr)) continue;
             arr.forEach(item => {
-              const code = (item.code || '').toLowerCase();
-              const code2 = (item.code2 || '').toLowerCase();
-              const nameRu = (item.name || '').toLowerCase();
-              const nameEn = (item.name_en || '').toLowerCase();
-              if (code.includes(query) || code2.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
+              if (
+                matchesSearch(item.code, query) ||
+                matchesSearch(item.code2, query) ||
+                matchesSearch(item.name, query) ||
+                matchesSearch(item.name_en, query)
+              ) {
                 window.__matchedSingles.push({ ...item, manufacturer: m });
               }
             });
@@ -1910,12 +1928,12 @@ async function initCatalog() {
         grid.appendChild(card);
 
         if (searchQuery && window.searchIndex) {
-          const query = searchQuery.toLowerCase().trim();
+          const query = searchQuery;
           const matchedFigures = window.searchIndex.filter(item =>
             item.seriesId === s.id && (
-              (item.code || '').toLowerCase().includes(query) ||
-              (item.name || '').toLowerCase().includes(query) ||
-              (item.name_en || '').toLowerCase().includes(query)
+              matchesSearch(item.code, query) ||
+              matchesSearch(item.name, query) ||
+              matchesSearch(item.name_en, query)
             )
           );
 
@@ -2119,28 +2137,30 @@ async function initMyCollection() {
       const currentLang = localStorage.getItem("lang") || "ru";
 
       if (searchQuery) {
-        const query = searchQuery.toLowerCase().trim();
+        const query = searchQuery;
         if (!window.searchIndex) {
           window.searchIndex = await loadSearch();
         }
         const matchedSeriesIds = new Set();
 
         list.forEach(s => {
-          const nameRu = (s.name || '').toLowerCase();
-          const nameEn = (s.name_en || s.name || '').toLowerCase();
-          const yearStr = (s.year || '').toString();
-          if (nameRu.includes(query) || nameEn.includes(query) || yearStr.includes(query)) {
+          if (
+            matchesSearch(s.name, query) ||
+            matchesSearch(s.name_en || s.name, query) ||
+            matchesSearch(s.year, query)
+          ) {
             matchedSeriesIds.add(s.id);
           }
         });
 
         window.searchIndex.forEach(item => {
           if (!item.owned && !item.owned2) return;
-          const code = (item.code || '').toLowerCase();
-          const code2 = (item.code2 || '').toLowerCase();
-          const nameRu = (item.name || '').toLowerCase();
-          const nameEn = (item.name_en || '').toLowerCase();
-          if (code.includes(query) || code2.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
+          if (
+            matchesSearch(item.code, query) ||
+            matchesSearch(item.code2, query) ||
+            matchesSearch(item.name, query) ||
+            matchesSearch(item.name_en, query)
+          ) {
             matchedSeriesIds.add(item.seriesId);
           }
         });
@@ -2175,7 +2195,7 @@ async function initMyCollection() {
       }
 
       if (searchQuery) {
-        const query = searchQuery.toLowerCase().trim();
+        const query = searchQuery;
         if (!window.singlesIndex) {
           try {
             const sRes = await fetch(`${BASE_URL}/data/singles/index.json`);
@@ -2194,10 +2214,11 @@ async function initMyCollection() {
             const arr = await r.json();
             if (!Array.isArray(arr)) continue;
             arr.forEach(item => {
-              const code = (item.code || '').toLowerCase();
-              const nameRu = (item.name || '').toLowerCase();
-              const nameEn = (item.name_en || '').toLowerCase();
-              if (code.includes(query) || nameRu.includes(query) || nameEn.includes(query)) {
+              if (
+                matchesSearch(item.code, query) ||
+                matchesSearch(item.name, query) ||
+                matchesSearch(item.name_en, query)
+              ) {
                 window.__matchedSingles.push({ ...item, manufacturer: m });
               }
             });
@@ -2312,13 +2333,12 @@ async function initMyCollection() {
         grid.appendChild(a);
 
         if (searchQuery && window.searchIndex) {
-          const query = searchQuery.toLowerCase().trim();
+          const query = searchQuery;
           const matchedFigures = window.searchIndex.filter(item =>
-            item.seriesId === s.id && item.owned &&
-            (
-              (item.code || '').toLowerCase().includes(query) ||
-              (item.name || '').toLowerCase().includes(query) ||
-              (item.name_en || '').toLowerCase().includes(query)
+            item.seriesId === s.id && item.owned && (
+              matchesSearch(item.code, query) ||
+              matchesSearch(item.name, query) ||
+              matchesSearch(item.name_en, query)
             )
           );
 
@@ -2804,7 +2824,7 @@ async function initForSale() {
       }
 
       if (currentSearch) {
-        const query = currentSearch.toLowerCase();
+        const query = currentSearch;
         filtered = filtered.filter(i => {
           const textToSearch = [
             i.name || '',
@@ -2814,9 +2834,9 @@ async function initForSale() {
             i.code || '',
             i.code2 || '',
             i.seriesYear ? String(i.seriesYear) : ''
-          ].join(' ').toLowerCase();
+          ].join(' ');
 
-          return textToSearch.includes(query);
+          return matchesSearch(textToSearch, query);
         });
       }
 
@@ -3016,15 +3036,15 @@ async function initForSale() {
       ];
 
       if (currentSearch) {
-        const query = currentSearch.toLowerCase();
+        const query = currentSearch;
         allForFilters = allForFilters.filter(i => {
           const text = [
             i.name || '', i.name_en || '',
             i.seriesName || '', i.seriesName_en || '',
             i.code || '', i.code2 || '',
             i.seriesYear ? String(i.seriesYear) : ''
-          ].join(' ').toLowerCase();
-          return text.includes(query);
+          ].join(' ');
+          return matchesSearch(text, query);
         });
       }
 
@@ -5386,10 +5406,10 @@ async function initFigures() {
       if (searchQuery) {
         const q = searchQuery;
         list = list.filter(f =>
-          (f.code || '').toLowerCase().includes(q) ||
-          (f.code2 || '').toLowerCase().includes(q) ||
-          (f.name || '').toLowerCase().includes(q) ||
-          (f.name_en || '').toLowerCase().includes(q)
+          matchesSearch(f.code, q) ||
+          matchesSearch(f.code2, q) ||
+          matchesSearch(f.name, q) ||
+          matchesSearch(f.name_en, q)
         );
       }
 
