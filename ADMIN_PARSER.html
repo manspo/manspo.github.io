@@ -62,7 +62,7 @@
 
   <div class="drop" id="dropZone">
     <input type="file" id="folderInput" webkitdirectory directory multiple>
-    <p>📁 Перетащите сюда <strong>одну или несколько папок серий</strong></p>
+    <p>📁 Перетащите сюда <strong>одну или несколько папок серий</strong> (или кликните и выберите папки)</p>
     <p style="font-size:12px;color:#6b7280;margin-top:6px;">
       Формат имени папки: <code>Том и Джерри @ Tom and Jerry @ K-Artel @ 2008</code><br>
       Двойная собака <code>@@</code> в названии превращается в <code>/</code> (слитно) или <code> / </code> (с пробелами)<br>
@@ -152,7 +152,10 @@ function titleCasePreservePrepositions(text) {
 }
 
 function normalizeManufacturerMatch(s) {
-  return String(s||'').toLowerCase().replace(/[\s_-]+/g,'').replace(/[^a-z0-9]/g,'');
+  return String(s||'').toLowerCase()
+    .replace(/ö/g,'o').replace(/ä/g,'a').replace(/ü/g,'u').replace(/ß/g,'ss')
+    .replace(/[\s_-]+/g,'')
+    .replace(/[^a-z0-9]/g,'');
 }
 
 function findManufacturerByEn(en) {
@@ -188,7 +191,6 @@ const KIND_OPTIONS = [
   { value: 'brioss',  ru: 'Бриос' }
 ];
 
-// Маркеры подтипов: русское слово, английское слово, значение kind, удалять ли из названий
 const KIND_MARKERS = [
   { ru: 'макси', en: 'maxi',    value: 'maxi',   remove: false },
   { ru: 'бриос', en: 'brioss?', value: 'brioss', remove: true  },
@@ -205,8 +207,6 @@ function detectKind(series) {
   return '';
 }
 
-// Определяет подтип по русскому названию и удаляет маркер (кроме «Макси»)
-// из обоих названий. Возвращает { kind, nameRu, nameEn }.
 function extractKindAndClean(nameRu, nameEn) {
   const ruStr = String(nameRu || '');
   const enStr = String(nameEn || '');
@@ -217,7 +217,6 @@ function extractKindAndClean(nameRu, nameEn) {
     if (!reRu.test(ruLow)) continue;
 
     if (!m.remove) {
-      // «Макси» — оставляем в названиях; если в англ нет «Maxi» — дописываем
       const reEnMaxi = /(^|[^a-z])maxi([^a-z]|$)/i;
       let enOut = enStr;
       if (!reEnMaxi.test(enStr)) {
@@ -245,13 +244,8 @@ function extractKindAndClean(nameRu, nameEn) {
 function parseFolderName(folderName) {
   let s = folderName;
 
-  // @@@ → ":" (слитно)
   s = s.replace(/@@@/g, ':');
-
-  // @@ с пробелами вокруг → " / " (с пробелами)
   s = s.replace(/\s+@@\s+/g, ' / ');
-
-  // @@ слитно (без пробелов вокруг) → "/" (без пробелов)
   s = s.replace(/@@/g, '/');
 
   const parts = s.split('@').map(p => p.trim());
@@ -271,14 +265,13 @@ function parseFolderName(folderName) {
 // ============================================================
 
 function parseFigureFilename(filename) {
-  let base = filename.replace(/\.[^.]+$/,'');
+  let base = filename.replace(/\.[^.]+$/,'').normalize('NFC');
 
   base = base.replace(/^\d+-[a-zа-я]-/i, '');
   base = base.replace(/^EXTRA_/, '');
   base = base.replace(/^VARIANT_/, '');
   base = base.replace(/^OTHER_/, '');
 
-  // @@@ → ":", @@ с пробелами → " / ", @@ слитно → "/", одиночный @ → " / "
   function fixAt(s) {
     let out = String(s || '');
     out = out.replace(/@@@/g, ':');
@@ -324,13 +317,27 @@ function isOtherFile(filename) { return /^OTHER_/.test(filename); }
 // ============================================================
 
 async function handleFiles(fileList) {
-  const files = Array.from(fileList).filter(f => /\.(webp|jpe?g|png)$/i.test(f.name));
+  const files = Array.from(fileList)
+    .filter(f => /\.(webp|jpe?g|png)$/i.test(f.name))
+    .map(f => {
+      const name = f.name.normalize('NFC');
+      if (name !== f.name) {
+        try { Object.defineProperty(f, 'name', { value: name, configurable: true }); } catch(e) {}
+      }
+      return f;
+    });
+    console.log('handleFiles: total=', fileList.length, 'filtered=', files.length, files.slice(0,3).map(f => f.webkitRelativePath || f.name));
 
   const groups = {};
   files.forEach(f => {
     const rel = (f.webkitRelativePath || f.name).replace(/\\/g,'/');
     const segments = rel.split('/');
-    if (segments.length < 2) return;
+    if (segments.length < 2) {
+      const folderName = '(без папки)';
+      if (!groups[folderName]) groups[folderName] = [];
+      groups[folderName].push(f);
+      return;
+    }
     const folderName = segments[0];
     if (!groups[folderName]) groups[folderName] = [];
     groups[folderName].push(f);
@@ -372,8 +379,6 @@ async function handleFiles(fileList) {
       const ex = extractKindAndClean(parsed.nameRu, parsed.nameEn);
       series.name_base = ex.nameRu;
       series.name_en_base = titleCasePreservePrepositions(ex.nameEn);
-      // Если extractKindAndClean нашел подтип (brioss, joy, maxi) — ставим его.
-      // Если не нашел (пусто) и это Kinder — ставим regular.
       if (ex.kind) {
         series.kind = ex.kind;
       } else if (String(manufacturerKey || '').toLowerCase().startsWith('kinder')) {
@@ -465,7 +470,6 @@ function reparseAllNames() {
         if (names.en && isPlaceholder(item.name_en, kind)) { item.name_en = names.en; touched = true; }
         if (names.code && !item.code) { item.code = names.code; touched = true; }
         if (names.code2 && !item.code2) { item.code2 = names.code2; touched = true; }
-		if (names.code && !item.code) { item.code = names.code; touched = true; }
         if (touched) changed++;
       });
     });
@@ -485,16 +489,13 @@ function recalcSeries(series) {
   const manufRu = manufacturersData[manufKey]?.ru || '';
   const manufEn = manufacturersData[manufKey]?.en || '';
 
-  // ID: ручной не перезаписываем
   if (!series._idManual || !series.id) {
     series.id = generateSeriesId(series.name_en_base || series._folderName, manufKey || 'other', series.year);
   }
 
-  // KIND: ручной не перезаписываем; авто — только если ещё не установлен
   if (!series._kindManual && !series.kind) {
     series.kind = detectKind(series);
   }
-  // Kinder без явного подтипа → regular
   if (!series.kind && String(manufKey || '').toLowerCase().startsWith('kinder')) {
     series.kind = 'regular';
   }
@@ -653,8 +654,6 @@ function buildIndexEntry(series) {
   };
 }
 
-
-// Возвращает { inIndex:boolean, inBatch:boolean } — есть ли ID в index.json и/или в текущей загрузке
 function getIdDuplicateInfo(series) {
   const res = { inIndex:false, inBatch:false };
   if (!series.id) return res;
@@ -668,7 +667,6 @@ function getIdDuplicateInfo(series) {
 
   return res;
 }
-
 
 // ============================================================
 // РЕНДЕР
@@ -742,7 +740,7 @@ function renderSeriesCard(s, si) {
   const errBlock = isError
     ? `<div class="err">❌ ${errors.map(escapeHtml).join('<br>❌ ')}</div>`
     : '';
-	
+
   const dup = getIdDuplicateInfo(s);
   const idWarnParts = [];
   if (dup.inIndex) idWarnParts.push(`ID <code>${escapeHtml(s.id)}</code> уже есть в data/index.json — при экспорте запись в index.json будет пропущена (файл серии в ZIP попадёт).`);
@@ -957,7 +955,6 @@ function bindSeriesHandlers() {
     refreshSeriesCardFields(si);
   }));
 
-  // === РЕДАКТИРОВАНИЕ ID ===
   list.querySelectorAll('.s-id').forEach(inp => inp.addEventListener('input', function(){
     const si = +this.dataset.si;
     const s = seriesList[si];
@@ -972,7 +969,6 @@ function bindSeriesHandlers() {
     refreshSeriesCardFields(si);
   }));
 
-  // === РЕДАКТИРОВАНИЕ KIND ===
   list.querySelectorAll('.s-kind').forEach(sel => sel.addEventListener('change', function(){
     const si = +this.dataset.si;
     const s = seriesList[si];
@@ -1147,7 +1143,8 @@ drop.addEventListener('drop', async e => {
   async function readEntry(entry, path) {
     if (entry.isFile) {
       return new Promise(res => entry.file(f => {
-        Object.defineProperty(f, 'webkitRelativePath', { value: path + f.name });
+        const rel = path + f.name;
+        Object.defineProperty(f, 'webkitRelativePath', { value: rel });
         files.push(f);
         res();
       }));
@@ -1164,12 +1161,14 @@ drop.addEventListener('drop', async e => {
         }
         readBatch();
       });
+      const dirName = entry.name || '';
       for (const child of all) {
-        await readEntry(child, path + entry.name + '/');
+        await readEntry(child, path + dirName + '/');
       }
     }
   }
   for (const entry of entries) await readEntry(entry, '');
+  console.log('DROP collected files:', files.length, files.slice(0,3).map(f => f.webkitRelativePath || f.name));
   if (files.length) handleFiles(files);
 });
 
