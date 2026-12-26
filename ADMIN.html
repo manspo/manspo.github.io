@@ -258,25 +258,55 @@
                     <div class="form-group"><label>Описание серии (рус)</label><textarea id="editDescRu" rows="2"></textarea></div>
                     <div class="form-group"><label>Описание серии (англ)</label><textarea id="editDescEn" rows="2"></textarea></div>
                     
-                    <h3>Фигурки</h3>
-                    <div id="editFiguresList"></div>
-                    <button class="secondary small" onclick="addEditItem('figure')">➕ Добавить</button>
+<h3>Фигурки</h3>
+<div class="batch-upload-row">
+    <div class="file-upload-box" onclick="document.getElementById('editFiguresBatchInput').click()">
+        <input type="file" id="editFiguresBatchInput" multiple accept="image/*">
+        <span>📁 Массовая загрузка</span>
+    </div>
+    <button class="secondary small" onclick="addEditItem('figure')">➕ Вручную</button>
+</div>
+<div id="editFiguresList"></div>
                     
                     <h3>Допы</h3>
-                    <div id="editExtrasList"></div>
-                    <button class="secondary small" onclick="addEditItem('extra')">➕ Добавить</button>
+<div class="batch-upload-row">
+    <div class="file-upload-box" onclick="document.getElementById('editExtrasBatchInput').click()">
+        <input type="file" id="editExtrasBatchInput" multiple accept="image/*">
+        <span>📁 Массовая загрузка</span>
+    </div>
+    <button class="secondary small" onclick="addEditItem('extra')">➕ Вручную</button>
+</div>
+<div id="editExtrasList"></div>
                     
                     <h3>Варианты</h3>
-                    <div id="editVariantsList"></div>
-                    <button class="secondary small" onclick="addEditItem('variant')">➕ Добавить</button>
+<div class="batch-upload-row">
+    <div class="file-upload-box" onclick="document.getElementById('editVariantsBatchInput').click()">
+        <input type="file" id="editVariantsBatchInput" multiple accept="image/*">
+        <span>📁 Массовая загрузка</span>
+    </div>
+    <button class="secondary small" onclick="addEditItem('variant')">➕ Вручную</button>
+</div>
+<div id="editVariantsList"></div>
                     
                     <h3>Вкладыши</h3>
-                    <div id="editInsertsList"></div>
-                    <button class="secondary small" onclick="addEditItem('insert')">➕ Добавить</button>
+<div class="batch-upload-row">
+    <div class="file-upload-box" onclick="document.getElementById('editInsertsBatchInput').click()">
+        <input type="file" id="editInsertsBatchInput" multiple accept="image/*">
+        <span>📁 Массовая загрузка</span>
+    </div>
+    <button class="secondary small" onclick="addEditItem('insert')">➕ Вручную</button>
+</div>
+<div id="editInsertsList"></div>
                     
                     <h3>Прочее</h3>
-                    <div id="editOtherList"></div>
-                    <button class="secondary small" onclick="addEditItem('other')">➕ Добавить</button>
+<div class="batch-upload-row">
+    <div class="file-upload-box" onclick="document.getElementById('editOtherBatchInput').click()">
+        <input type="file" id="editOtherBatchInput" multiple accept="image/*">
+        <span>📁 Массовая загрузка</span>
+    </div>
+    <button class="secondary small" onclick="addEditItem('other')">➕ Вручную</button>
+</div>
+<div id="editOtherList"></div>
                     
                     <h3>Видео</h3>
                     <div class="form-group"><input type="text" id="editVideoYoutube" placeholder="YouTube"></div>
@@ -840,6 +870,7 @@ function deleteSingle(manufacturer, idx) {
     if (singlesData[manufacturer].length === 0) delete singlesData[manufacturer];
     markUnsaved();
     refreshSinglesList();
+    refreshSinglesEditList();
 }
 
 // ============================================================
@@ -1304,7 +1335,9 @@ window.deleteSingleFromEdit = deleteSingleFromEdit;
 function clearAllSingles() {
     if (!confirm('Очистить все отдельные фигурки?')) return;
     singlesData = {};
+    markUnsaved();
     refreshSinglesList();
+    refreshSinglesEditList();
 }
 
 function downloadSinglesZip() {
@@ -1343,6 +1376,9 @@ function downloadSinglesZip() {
         URL.revokeObjectURL(blob);
         showStatus();
         markSaved();
+        Object.keys(singlesData).forEach(m => {
+            baselineSingles[m] = JSON.stringify(singlesData[m]);
+        });
     });
 }
 
@@ -1996,17 +2032,28 @@ function batchUpload(type, inputId) {
     let files = input.files;
     if (!files || files.length === 0) return;
     
-    const containerMap = { figure: 'addFiguresList', extra: 'addExtrasList', variant: 'addVariantsList', insert: 'addInsertsList', other: 'addOtherList' };
-    let container = document.getElementById(containerMap[type]);
+    const containerMap = {
+        figure: 'addFiguresList', extra: 'addExtrasList', variant: 'addVariantsList',
+        insert: 'addInsertsList', other: 'addOtherList',
+        // для редактирования — те же type, но другие контейнеры
+        _edit: { figure: 'editFiguresList', extra: 'editExtrasList', variant: 'editVariantsList', insert: 'editInsertsList', other: 'editOtherList' }
+    };
+    // Определяем режим по id инпута
+    const isEditMode = inputId.startsWith('edit');
+    const containerId = isEditMode
+        ? containerMap._edit[type]
+        : containerMap[type];
+    let container = document.getElementById(containerId);
+    if (!container) { console.error('Нет контейнера', containerId); return; }
     
-    let sid = document.getElementById('nameEn').value.trim() || 'series';
-    let year = document.getElementById('year').value || '2024';
+    let nameEnEl = isEditMode ? document.getElementById('editNameEn') : document.getElementById('nameEn');
+    let yearEl = isEditMode ? document.getElementById('editYear') : document.getElementById('year');
+    let sid = nameEnEl.value.trim() || 'series';
+    let year = yearEl.value || '2024';
     let seriesId = generateSeriesId(sid, year);
     
-    // Определяем, откуда вызвана загрузка
-    const isEditMode = container.closest('#tabEdit') !== null;
-    let manufacturer = isEditMode 
-        ? document.getElementById('editManufacturer').value 
+    let manufacturer = isEditMode
+        ? document.getElementById('editManufacturer').value
         : document.getElementById('manufacturer').value;
     let manufFolder = getManufacturerFolder(manufacturer);
     let startIdx = container.children.length;
@@ -3345,6 +3392,38 @@ function generateSearchData(seriesList) {
         });
     });
     
+    // ===== ОТДЕЛЬНЫЕ ФИГУРКИ =====
+    Object.keys(singlesData || {}).forEach(manufacturer => {
+        const arr = singlesData[manufacturer];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+            const code2 = (item.code2 || '').trim();
+            const entry = {
+                id: item.id,
+                code: item.code || '',
+                name: item.name || '',
+                name_en: item.name_en || item.name || '',
+                image: item.image || '',
+                seriesId: null,
+                seriesName: '',
+                seriesName_en: '',
+                seriesYear: item.year || '',
+                manufacturer: manufacturer,
+                owned: item.owned === true,
+                forsale: item.forsale === true,
+                owned2: item.owned2 === true,
+                forsale2: item.forsale2 === true,
+                wanted2: item.wanted2 === true,
+                avito: item.avito || '',
+                price: item.price || '',
+                type: 'single',
+                date_added: item.date_added || ''
+            };
+            if (code2) entry.code2 = code2;
+            items.push(entry);
+        });
+    });
+
     items.sort((a, b) => {
         const codeA = (a.code || '').toUpperCase();
         const codeB = (b.code || '').toUpperCase();
@@ -3377,6 +3456,18 @@ function generateCodeCountsData(seriesList) {
                     counts[code2] = (counts[code2] || 0) + 1;
                 }
             });
+        });
+    });
+
+    // ===== ОТДЕЛЬНЫЕ ФИГУРКИ =====
+    Object.keys(singlesData || {}).forEach(manufacturer => {
+        const arr = singlesData[manufacturer];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+            const code = (item.code || '').trim().toLowerCase();
+            if (code) counts[code] = (counts[code] || 0) + 1;
+            const code2 = (item.code2 || '').trim().toLowerCase();
+            if (code2) counts[code2] = (counts[code2] || 0) + 1;
         });
     });
     
@@ -3570,6 +3661,20 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
     document.getElementById('otherBatchInput').addEventListener('change', function(e) {
         batchUpload('other', 'otherBatchInput');
+    });
+
+    // Массовая загрузка в форме РЕДАКТИРОВАНИЯ
+    ['figures', 'extras', 'variants', 'inserts', 'other'].forEach(function(cat) {
+        const inputId = 'edit' + cat.charAt(0).toUpperCase() + cat.slice(1) + 'BatchInput';
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const typeMap = {
+            figures: 'figure', extras: 'extra', variants: 'variant',
+            inserts: 'insert', other: 'other'
+        };
+        input.addEventListener('change', function() {
+            batchUpload(typeMap[cat], inputId);
+        });
     });
     
 	    // Авто-дата fullSeriesForsaleDate при добавлении
