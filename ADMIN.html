@@ -61,6 +61,11 @@
         .edit-section { border: 2px solid #f59e0b; }
         .label-hint { font-weight: normal; font-size: 12px; color: #6b7280; }
         @media (max-width: 768px) { .stats { grid-template-columns: repeat(3, 1fr); } .figure-item .row { flex-direction: column; } }
+		        /* ===== Интересные факты ===== */
+        .facts-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+        .fact-row { display: flex; gap: 8px; align-items: flex-start; }
+        .fact-row textarea { flex: 1; min-height: 38px; resize: vertical; font-family: inherit; }
+        .fact-row .del { flex-shrink: 0; }
     </style>
 </head>
 <body>
@@ -257,6 +262,18 @@
                     <div class="form-group"><label>Обложка</label><input type="text" id="editCover"></div>
                     <div class="form-group"><label>Описание серии (рус)</label><textarea id="editDescRu" rows="2"></textarea></div>
                     <div class="form-group"><label>Описание серии (англ)</label><textarea id="editDescEn" rows="2"></textarea></div>
+					<hr style="margin:15px 0;border-color:#e5e7eb;">
+                    <h3>💡 Интересные факты</h3>
+                    <div class="form-group">
+                        <label>Факты (рус)</label>
+                        <div id="editFactsRuList" class="facts-list"></div>
+                        <button type="button" class="secondary small" onclick="addFactField('editFactsRuList')">➕ Добавить факт</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Facts (англ)</label>
+                        <div id="editFactsEnList" class="facts-list"></div>
+                        <button type="button" class="secondary small" onclick="addFactField('editFactsEnList')">➕ Add fact</button>
+                    </div>
                     
 <h3>Фигурки</h3>
 <div class="batch-upload-row">
@@ -436,6 +453,18 @@
                     
                     <div class="form-group"><label>Описание (рус)</label><textarea id="singleDescription" rows="3"></textarea></div>
                     <div class="form-group"><label>Описание (англ)</label><textarea id="singleDescriptionEn" rows="3"></textarea></div>
+					                    <hr style="margin:15px 0;border-color:#e5e7eb;">
+                    <h3>💡 Интересные факты</h3>
+                    <div class="form-group">
+                        <label>Факты (рус)</label>
+                        <div id="singleFactsRuList" class="facts-list"></div>
+                        <button type="button" class="secondary small" onclick="addFactField('singleFactsRuList')">➕ Добавить факт</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Facts (англ)</label>
+                        <div id="singleFactsEnList" class="facts-list"></div>
+                        <button type="button" class="secondary small" onclick="addFactField('singleFactsEnList')">➕ Add fact</button>
+                    </div>
                     
                     <div class="form-group"><label><input type="checkbox" id="singleOwned"> В коллекции</label></div>
                     <div class="form-group"><label><input type="checkbox" id="singleForsale"> В продаже</label></div>
@@ -537,6 +566,18 @@
 
                 <div class="form-group"><label>Описание (рус)</label><textarea id="singleEditDescription" rows="3"></textarea></div>
                 <div class="form-group"><label>Описание (англ)</label><textarea id="singleEditDescriptionEn" rows="3"></textarea></div>
+				                <hr style="margin:15px 0;border-color:#e5e7eb;">
+                <h3>💡 Интересные факты</h3>
+                <div class="form-group">
+                    <label>Факты (рус)</label>
+                    <div id="singleEditFactsRuList" class="facts-list"></div>
+                    <button type="button" class="secondary small" onclick="addFactField('singleEditFactsRuList')">➕ Добавить факт</button>
+                </div>
+                <div class="form-group">
+                    <label>Facts (англ)</label>
+                    <div id="singleEditFactsEnList" class="facts-list"></div>
+                    <button type="button" class="secondary small" onclick="addFactField('singleEditFactsEnList')">➕ Add fact</button>
+                </div>
 
                 <div class="form-group"><label><input type="checkbox" id="singleEditOwned"> В коллекции</label></div>
                 <div class="form-group"><label><input type="checkbox" id="singleEditForsale"> В продаже</label></div>
@@ -648,6 +689,8 @@ function clearSingleForm() {
     document.getElementById('singleImageFile').value = '';
     document.getElementById('singleDescription').value = '';
     document.getElementById('singleDescriptionEn').value = '';
+	    renderFacts('singleFactsRuList', []);
+    renderFacts('singleFactsEnList', []);
     document.getElementById('singleOwned').checked = false;
     document.getElementById('singleForsale').checked = false;
     document.getElementById('singleWanted').checked = false;
@@ -779,6 +822,44 @@ function collectSingleInserts(containerId) {
 window.addSingleInsertField = addSingleInsertField;
 window.addSingleEditInsertField = addSingleEditInsertField;
 
+// ============================================================
+// ИНТЕРЕСНЫЕ ФАКТЫ (facts / facts_en)
+// ============================================================
+
+function addFactField(containerId, value = '') {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const row = document.createElement('div');
+    row.className = 'fact-row';
+    row.innerHTML = `
+        <textarea class="fact-input" rows="2" placeholder="Введите факт...">${escapeHtml(value)}</textarea>
+        <button type="button" class="danger small del" onclick="this.closest('.fact-row').remove()">✖</button>
+    `;
+    container.appendChild(row);
+}
+
+function collectFacts(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return [];
+    const facts = [];
+    container.querySelectorAll('.fact-row .fact-input').forEach(ta => {
+        const val = ta.value.trim();
+        if (val) facts.push(val);
+    });
+    return facts;
+}
+
+function renderFacts(containerId, facts) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+    if (Array.isArray(facts)) {
+        facts.forEach(f => addFactField(containerId, f));
+    }
+}
+
+window.addFactField = addFactField;
+
 function addSingle() {
     const manufacturer = document.getElementById('singleManufacturer').value;
     const nameRu = document.getElementById('singleNameRu').value.trim();
@@ -802,6 +883,8 @@ function addSingle() {
         image: document.getElementById('singleImage').value.trim(),
         description: document.getElementById('singleDescription').value.trim(),
         description_en: document.getElementById('singleDescriptionEn').value.trim(),
+		        facts: collectFacts('singleFactsRuList'),
+        facts_en: collectFacts('singleFactsEnList'),
         owned: document.getElementById('singleOwned').checked,
         forsale: document.getElementById('singleForsale').checked,
         wanted: document.getElementById('singleWanted').checked,
@@ -1196,6 +1279,8 @@ function editSingle(manufacturer, idx) {
     document.getElementById('singleEditImage').value = item.image || '';
     document.getElementById('singleEditDescription').value = item.description || '';
     document.getElementById('singleEditDescriptionEn').value = item.description_en || '';
+	    renderFacts('singleEditFactsRuList', item.facts);
+    renderFacts('singleEditFactsEnList', item.facts_en);
     document.getElementById('singleEditOwned').checked = item.owned === true;
     document.getElementById('singleEditForsale').checked = item.forsale === true;
     document.getElementById('singleEditWanted').checked = item.wanted === true;
@@ -1267,6 +1352,8 @@ function saveSingleEdit() {
         image: document.getElementById('singleEditImage').value.trim(),
         description: document.getElementById('singleEditDescription').value.trim(),
         description_en: document.getElementById('singleEditDescriptionEn').value.trim(),
+		        facts: collectFacts('singleEditFactsRuList'),
+        facts_en: collectFacts('singleEditFactsEnList'),
         owned: document.getElementById('singleEditOwned').checked,
         forsale: document.getElementById('singleEditForsale').checked,
         wanted: document.getElementById('singleEditWanted').checked,
@@ -2606,6 +2693,8 @@ function editSeries(idx) {
     document.getElementById('editCover').value = s.cover || '';
     document.getElementById('editDescRu').value = s.description || '';
     document.getElementById('editDescEn').value = s.description_en || '';
+	    renderFacts('editFactsRuList', s.facts);
+    renderFacts('editFactsEnList', s.facts_en);
     
     document.getElementById('editFullSeriesForSale').checked = s.fullSeriesForSale || false;
     document.getElementById('editFullSeriesAvito').value = s.fullSeriesAvito || '';
@@ -2702,6 +2791,8 @@ function saveEdit(onlyChanged = false) {
         cover: document.getElementById('editCover').value,
         description: document.getElementById('editDescRu').value,
         description_en: document.getElementById('editDescEn').value,
+		        facts: collectFacts('editFactsRuList'),
+        facts_en: collectFacts('editFactsEnList'),
         fullSeriesForSale: document.getElementById('editFullSeriesForSale').checked,
         fullSeriesAvito: document.getElementById('editFullSeriesAvito').value,
         fullSeriesPrice: document.getElementById('editFullSeriesPrice').value,
@@ -3556,6 +3647,8 @@ console.log('✅ wanted.json:', wantedData.length, 'позиций (серии +
             cover: s.cover,
             description: s.description || '',
             description_en: s.description_en || '',
+			            facts: Array.isArray(s.facts) ? s.facts : [],
+            facts_en: Array.isArray(s.facts_en) ? s.facts_en : [],
             kind: s.kind || '',
             visible: s.visible !== false,
             fullSeriesForSale: s.fullSeriesForSale || false,

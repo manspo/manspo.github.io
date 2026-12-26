@@ -2821,3 +2821,49 @@ main {
 .filter-btn.hidden {
   display: none;
 }
+
+/* ===== ИНТЕРЕСНЫЕ ФАКТЫ ===== */
+.facts-section {
+  margin: 30px 0;
+  padding: 24px 28px;
+  background: var(--clay-card);
+  border-radius: var(--radius-lg);
+  border: 3px solid rgba(255,255,255,0.7);
+  box-shadow: var(--clay-shadow);
+}
+
+.facts-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--clay-text);
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.facts-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.facts-list li {
+  position: relative;
+  padding-left: 28px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--clay-text);
+}
+
+.facts-list li::before {
+  content: '✨';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-size: 14px;
+}

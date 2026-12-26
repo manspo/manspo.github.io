@@ -250,5 +250,13 @@
   "eismann": {
     "ru": "Айсман",
     "en": "Eismann"
+  },
+  "kelloggs": {
+    "ru": "Келлоггс",
+    "en": "Kellogg's"
+  },
+  "simba": {
+    "ru": "Симба",
+    "en": "Simba"
   }
  }

@@ -174,10 +174,30 @@ function debounce(fn, delay = CONFIG.DEBOUNCE_DELAY) {
 }
 
 // ===== НОРМАЛИЗАЦИЯ ПОИСКА =====
-function normalizeSearch(str) {
+// ===== ТРАНСЛИТЕРАЦИЯ (кириллица → латиница) =====
+const TRANSLIT_MAP = {
+  'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e',
+  'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+  'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+  'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
+  'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya'
+};
+
+function translit(str) {
   return String(str || '')
     .toLowerCase()
+    .split('')
+    .map(ch => TRANSLIT_MAP[ch] !== undefined ? TRANSLIT_MAP[ch] : ch)
+    .join('');
+}
+
+// ===== НОРМАЛИЗАЦИЯ ПОИСКА =====
+function normalizeSearch(str) {
+  return translit(str)
     .replace(/ё/g, 'е')
+    .replace(/\s*&\s*/g, '')
+    .replace(/\band\b/gi, '')
+    .replace(/\bи\b/gi, '')
     .replace(/[^a-zа-я0-9]/gi, '');
 }
 
@@ -185,7 +205,32 @@ function matchesSearch(text, query) {
   const nText = normalizeSearch(text);
   const nQuery = normalizeSearch(query);
   if (!nQuery) return true;
-  return nText.includes(nQuery);
+
+  // 1. Слитно (как было)
+  if (nText.includes(nQuery)) return true;
+
+  // 2. По словам в любом порядке
+  const queryWords = String(query || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .split(/[\s\-_&]+/)
+    .filter(Boolean);
+
+  if (queryWords.length === 0) return true;
+
+  const textWords = String(text || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .split(/[\s\-_&]+/)
+    .filter(Boolean);
+
+  return queryWords.every(qw =>
+    textWords.some(tw =>
+      tw.includes(qw) ||
+      normalizeSearch(tw).includes(normalizeSearch(qw)) ||
+      translit(tw).includes(translit(qw))
+    )
+  );
 }
 
 /**
@@ -3691,6 +3736,19 @@ async function initLot() {
   }
 }
 
+function createFactsBlock(facts, currentLang) {
+  if (!facts || !Array.isArray(facts) || facts.length === 0) return '';
+  const title = currentLang === 'ru' ? 'Интересные факты' : 'Interesting facts';
+  return `
+    <div class="facts-section">
+      <h2 class="facts-title">💡 ${title}</h2>
+      <ul class="facts-list">
+        ${facts.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+}
+
 // ===== SERIES PAGE =====
 async function initSeries() {
   const box = document.getElementById("seriesContainer");
@@ -3996,7 +4054,11 @@ window.seriesLinkedIndexes = linkedIndexes;
           </button>
         </div>
       ` : ''}
-      ${createVideosBlock(s.videos, currentLang)}
+            ${createVideosBlock(s.videos, currentLang)}
+      ${createFactsBlock(
+        currentLang === 'en' && s.facts_en && s.facts_en.length ? s.facts_en : s.facts,
+        currentLang
+      )}
     `;
     
     setTimeout(() => {
@@ -5745,11 +5807,15 @@ async function initSingleFigure() {
               ` : ''}
             </div>
             
-            ${descriptionBlockHtml}
+                        ${descriptionBlockHtml}
           </div>
           
         </div>
       </div>
+      ${createFactsBlock(
+        currentLang === 'en' && figure.facts_en && figure.facts_en.length ? figure.facts_en : figure.facts,
+        currentLang
+      )}
     `;
     
     applyTranslations();

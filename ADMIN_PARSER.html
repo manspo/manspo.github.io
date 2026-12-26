@@ -312,13 +312,55 @@ function isExtraFile(filename) { return /^EXTRA_/.test(filename); }
 function isVariantFile(filename) { return /^VARIANT_/.test(filename); }
 function isOtherFile(filename) { return /^OTHER_/.test(filename); }
 
+
+// Читает facts.txt и возвращает { facts: string[], facts_en: string[] }
+// Один факт = одна непустая строка. Если строк с разделителем "|" больше половины —
+// первая часть идёт в facts, вторая — в facts_en.
+async function readFactsFile(file) {
+  const out = { facts: [], facts_en: [] };
+  if (!file) return out;
+  try {
+    let text = await file.text();
+    text = text.replace(/^\uFEFF/, ''); // BOM
+
+    let current = null; // 'ru' | 'en' | null
+    const lines = text.split(/\r?\n/);
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      const upper = line.toUpperCase();
+
+      if (upper === 'FACTS_RU' || upper === 'FACTS RU') {
+        current = 'ru';
+        continue;
+      }
+      if (upper === 'FACTS_EN' || upper === 'FACTS EN') {
+        current = 'en';
+        continue;
+      }
+
+      // убираем нумерацию "1. ", "2) ", "3 - " и т.п.
+      const clean = line.replace(/^\d+\s*[\.\)\-]\s*/, '').trim();
+      if (!clean) continue;
+
+      if (current === 'ru') out.facts.push(clean);
+      else if (current === 'en') out.facts_en.push(clean);
+    }
+  } catch (e) {
+    console.warn('facts.txt read error:', e);
+  }
+  return out;
+}
+
 // ============================================================
 // ЧТЕНИЕ ПАПОК
 // ============================================================
 
 async function handleFiles(fileList) {
   const files = Array.from(fileList)
-    .filter(f => /\.(webp|jpe?g|png)$/i.test(f.name))
+    .filter(f => /\.(webp|jpe?g|png)$/i.test(f.name) || /^facts\.txt$/i.test(f.name))
     .map(f => {
       const name = f.name.normalize('NFC');
       if (name !== f.name) {
@@ -366,6 +408,9 @@ async function handleFiles(fileList) {
       cover: '',
       description: '',
       description_en: '',
+      facts: [],
+      facts_en: [],
+      _factsFile: null,
       figures: [],
       inserts: [],
       variants: [],
@@ -389,6 +434,10 @@ async function handleFiles(fileList) {
     }
 
     for (const f of groupFiles) {
+      if (f.name.toLowerCase() === 'facts.txt') {
+        series._factsFile = f;
+        continue;
+      }
       if (f.name.toLowerCase() === 'cover.webp') {
         series._coverFile = f;
         series._coverPreviewUrl = URL.createObjectURL(f);
@@ -415,12 +464,19 @@ async function handleFiles(fileList) {
       else series.figures.push(item);
     }
 
+    if (series._factsFile) {
+      const fx = await readFactsFile(series._factsFile);
+      series.facts = fx.facts;
+      series.facts_en = fx.facts_en;
+    }
+
     const byNumericPrefix = (a, b) => {
       const na = parseInt((a._filename.match(/^(\d+)/) || [])[1] || '999999', 10);
       const nb = parseInt((b._filename.match(/^(\d+)/) || [])[1] || '999999', 10);
       if (na !== nb) return na - nb;
       return a._filename.localeCompare(b._filename);
     };
+
 
     series.figures.sort(byNumericPrefix);
     series.inserts.sort(byNumericPrefix);
@@ -617,6 +673,8 @@ function buildSeriesJSON(series) {
     cover: series.cover,
     description: series.description || '',
     description_en: series.description_en || '',
+    facts: series.facts || [],
+    facts_en: series.facts_en || [],
     kind: series.kind || '',
     visible: true,
     fullSeriesForSale: false,
@@ -648,6 +706,8 @@ function buildIndexEntry(series) {
     manufacturer: series.manufacturer,
     cover: series.cover,
     kind: series.kind || '',
+    facts: series.facts || [],
+    facts_en: series.facts_en || [],
     description: series.description || '',
     description_en: series.description_en || '',
     visible: true
