@@ -127,7 +127,6 @@ function stripManufacturerSuffix(name, manufText, kind) {
 function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function generateSeriesId(nameEnClean, manufacturerKey, year) {
-  // обрезаем ТОЛЬКО по " / " (бывший @@); двоеточие не режет
   const beforeSep = String(nameEnClean || '').split(/\s*\/\s*/)[0].trim();
   const manufEn = manufacturersData[manufacturerKey]?.en || '';
   let base = stripManufacturerSuffix(beforeSep, manufEn, 'en');
@@ -312,18 +311,18 @@ function isExtraFile(filename) { return /^EXTRA_/.test(filename); }
 function isVariantFile(filename) { return /^VARIANT_/.test(filename); }
 function isOtherFile(filename) { return /^OTHER_/.test(filename); }
 
+// ============================================================
+// FACTS.TXT
+// ============================================================
 
-// Читает facts.txt и возвращает { facts: string[], facts_en: string[] }
-// Один факт = одна непустая строка. Если строк с разделителем "|" больше половины —
-// первая часть идёт в facts, вторая — в facts_en.
 async function readFactsFile(file) {
   const out = { facts: [], facts_en: [] };
   if (!file) return out;
   try {
     let text = await file.text();
-    text = text.replace(/^\uFEFF/, ''); // BOM
+    text = text.replace(/^\uFEFF/, '');
 
-    let current = null; // 'ru' | 'en' | null
+    let current = null; // 'ru' | 'en'
     const lines = text.split(/\r?\n/);
 
     for (const rawLine of lines) {
@@ -331,17 +330,9 @@ async function readFactsFile(file) {
       if (!line) continue;
 
       const upper = line.toUpperCase();
+      if (upper === 'FACTS_RU' || upper === 'FACTS RU') { current = 'ru'; continue; }
+      if (upper === 'FACTS_EN' || upper === 'FACTS EN') { current = 'en'; continue; }
 
-      if (upper === 'FACTS_RU' || upper === 'FACTS RU') {
-        current = 'ru';
-        continue;
-      }
-      if (upper === 'FACTS_EN' || upper === 'FACTS EN') {
-        current = 'en';
-        continue;
-      }
-
-      // убираем нумерацию "1. ", "2) ", "3 - " и т.п.
       const clean = line.replace(/^\d+\s*[\.\)\-]\s*/, '').trim();
       if (!clean) continue;
 
@@ -368,7 +359,7 @@ async function handleFiles(fileList) {
       }
       return f;
     });
-    console.log('handleFiles: total=', fileList.length, 'filtered=', files.length, files.slice(0,3).map(f => f.webkitRelativePath || f.name));
+  console.log('handleFiles: total=', fileList.length, 'filtered=', files.length, files.slice(0,3).map(f => f.webkitRelativePath || f.name));
 
   const groups = {};
   files.forEach(f => {
@@ -476,7 +467,6 @@ async function handleFiles(fileList) {
       if (na !== nb) return na - nb;
       return a._filename.localeCompare(b._filename);
     };
-
 
     series.figures.sort(byNumericPrefix);
     series.inserts.sort(byNumericPrefix);
@@ -1202,10 +1192,28 @@ drop.addEventListener('drop', async e => {
   }
   async function readEntry(entry, path) {
     if (entry.isFile) {
-      return new Promise(res => entry.file(f => {
+      return new Promise(res => entry.file(async f => {
         const rel = path + f.name;
-        Object.defineProperty(f, 'webkitRelativePath', { value: rel });
-        files.push(f);
+        let blob;
+        try {
+          const buf = await f.arrayBuffer();
+          blob = new Blob([buf], { type: f.type || 'image/webp' });
+        } catch(e) {
+          blob = f;
+        }
+        // если размер 0 — пробуем ещё раз через entry.file
+        if (blob.size === 0) {
+          try {
+            const f2 = await new Promise(r => entry.file(r));
+            const buf2 = await f2.arrayBuffer();
+            if (buf2.byteLength > 0) {
+              blob = new Blob([buf2], { type: f2.type || 'image/webp' });
+            }
+          } catch(e) {}
+        }
+        Object.defineProperty(blob, 'webkitRelativePath', { value: rel });
+        Object.defineProperty(blob, 'name', { value: f.name, configurable: true });
+        files.push(blob);
         res();
       }));
     } else if (entry.isDirectory) {

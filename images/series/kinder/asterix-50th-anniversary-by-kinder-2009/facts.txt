@@ -1,0 +1,11 @@
+FACTS_RU
+1. Серия «Астерикс 50 Лет» (Astérix 50e Anniversaire / 50 Jahre Asterix) вышла в 2009 году в Европе в честь 50-летнего юбилея знаменитого галльского комикса и включает 8 фигурок.
+2. Каждый из восьми персонажей держит в руках праздничный подарок для Астерикса и Обеликса: Юлий Цезарь принес собственную золотую статуэтку, Клеопатра — вазу, капитан пиратов Красная Борода — сундук с сокровищами, а Обеликс — торт в форме менгира.
+3. У серии существуют две пары вкладышей: немецкая партия с кодами DE095–DE102 и именными карточками (BPZ) и европейская/французская партия с нейтральной лицевой стороной (BPZ2).
+4. У фигурок Астерикса (DE095) и вождя белгов (DE100) встречаются заводские вариации: разный наклон головы у Астерикса, а также красный или розовый цвет банта и разный оттенок обруча бочки у вождя белгов.
+
+FACTS_EN
+1. The "Astérix 50th Anniversary" (Astérix 50e Anniversaire / 50 Jahre Asterix) series was released in Europe in 2009 to celebrate the 50th anniversary of the iconic Gaulish comic and features 8 figures.
+2. Each of the eight characters holds a birthday gift for Asterix and Obelix: Julius Caesar brings a golden statuette of himself, Cleopatra holds a vase, Redbeard carries a treasure chest, and Obelix holds a menhir-shaped cake.
+3. The series features two sets of instruction leaflets: the German batch with codes DE095–DE102 and character-specific fronts (BPZ), and the general European/French batch with neutral fronts (BPZ2).
+4. Factory variants exist for Asterix (DE095, straight vs. tilted head) and the Belgian chieftain Beefix/Gueuselambix (DE100, red vs. pink ribbon and barrel hoop color).

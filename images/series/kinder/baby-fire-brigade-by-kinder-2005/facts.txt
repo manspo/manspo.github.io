@@ -1,0 +1,11 @@
+FACTS_RU
+1. Серия «Малыши-Пожарные» (Baby Fire Brigade / Die Baby Feuerwehr) вышла в шоколадных яйцах Kinder Surprise в 2005 году и состоит из 5 пластиковых фигурок малышей в больших красных пожарных касках.
+2. Каждый персонаж имеет собственный код серии MPG (`S-34` — `S-38`) и индивидуальный красно-белый вкладыш с крупным портретом, именем героя и короткой историей о его характере.
+3. Фигурка малыша со шлангом (`Baby Spray`, `S-38`) обладает игровой функцией — игрушка может набирать воду и брызгать ею через отверстие брандспойта.
+4. Параллельно с этой серией выпускался дополнительный набор из 5 сборных аксессуаров («Die Baby Feuerwehr im Einsatz», коды `S-39` — `S-43`): пожарная станция, машина, вертолёт, катер и сейф-гидрант.
+
+FACTS_EN
+1. The "Baby Fire Brigade" (Die Baby Feuerwehr) series was released in Kinder Surprise eggs in 2005 and consists of 5 plastic figures of babies wearing oversized red firefighter helmets.
+2. Each character has its own MPG series code (`S-34` to `S-38`) and an individual red-and-white paper insert featuring a large portrait, the character's name, and a short story.
+3. The baby with the hose (`Baby Spray`, `S-38`) features a water-squirting function and can spray water through the nozzle.
+4. Alongside the main figures, a companion set of 5 buildable playset accessories ("Die Baby Feuerwehr im Einsatz", codes `S-39` to `S-43`) was released: a fire station, fire truck, helicopter, boat, and hydrant safe.
