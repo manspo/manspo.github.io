@@ -1,12 +1,14 @@
 {
   "id": "mouse-houses-by-kinder-1996",
-  "name": "Мышки в домиках / в овощах от Киндер",
+  "name": "Мыши в домиках / в овощах от Киндер",
   "name_en": "Mouse Houses / Mäusehäuser by Kinder",
   "year": 1996,
   "manufacturer": "kinder",
   "cover": "images/series/kinder/mouse-houses-by-kinder-1996/cover.webp",
   "description": "Серия «Мышки в домиках / в овощах», 1996 год.",
   "description_en": "\"Mouse Houses - Mäusehäuser\" series, 1996.",
+  "facts": [],
+  "facts_en": [],
   "kind": "",
   "visible": true,
   "fullSeriesForSale": false,
@@ -23,7 +25,7 @@
     {
       "id": "mouse-houses-by-kinder-1996_fig1",
       "name": "Мышка в баклажане",
-      "name_en": "Mouse in Eggplant - Maus in Aubergine",
+      "name_en": "Mouse in Eggplant / Maus in Aubergine",
       "code": "K97 N.48",
       "code2": "",
       "image": "images/series/kinder/mouse-houses-by-kinder-1996/1-f-mouse-in-eggplant---maus-in-aubergine-k97-n-48.webp",
@@ -48,7 +50,7 @@
     {
       "id": "mouse-houses-by-kinder-1996_fig2",
       "name": "Мышка в грибе",
-      "name_en": "Mouse in Mushroom - Maus Im Pilz",
+      "name_en": "Mouse in Mushroom / Maus Im Pilz",
       "code": "K97 N.46",
       "code2": "",
       "image": "images/series/kinder/mouse-houses-by-kinder-1996/2-f-mouse-in-mushroom---maus-im-pilz-k97-n-46.webp",
@@ -73,7 +75,7 @@
     {
       "id": "mouse-houses-by-kinder-1996_fig3",
       "name": "Мышка в перце",
-      "name_en": "Mouse in Pepper - Maus in Paprika",
+      "name_en": "Mouse in Pepper / Maus in Paprika",
       "code": "K97 N.47",
       "code2": "",
       "image": "images/series/kinder/mouse-houses-by-kinder-1996/3-f-mouse-in-pepper---maus-in-paprika-k97-n-47.webp",
@@ -98,7 +100,7 @@
     {
       "id": "mouse-houses-by-kinder-1996_fig4",
       "name": "Мышка в тыкве",
-      "name_en": "Mouse in Pumpkin - Maus Im Kürbis",
+      "name_en": "Mouse in Pumpkin / Maus Im Kürbis",
       "code": "K97 N.45",
       "code2": "",
       "image": "images/series/kinder/mouse-houses-by-kinder-1996/4-f-mouse-in-pumpkin---maus-im-krbis-k97-n-45.webp",
