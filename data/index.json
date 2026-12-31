@@ -1932,13 +1932,13 @@
     "visible": true
   },
   {
-    "id": "die-dapsy-dinos-by-kinder-1995",
+    "id": "dinosaurs-builders-by-kinder-1995",
     "name": "Динозавры Строители от Киндер",
-    "name_en": "Die Dapsy Dinos by Kinder",
+    "name_en": "Dinosaurs Builders / Die Dapsy Dinos by Kinder",
     "year": 1995,
     "manufacturer": "kinder",
-    "cover": "images/series/kinder/die-dapsy-dinos-by-kinder-1995/cover.webp",
-    "kind": "regular",
+    "cover": "images/series/kinder/dinosaurs-builders-by-kinder-1995/cover.webp",
+    "kind": "",
     "description": "Серия «Динозавры Строители», 1995 год.",
     "description_en": "\"Die Dapsy Dinos\" series, 1995.",
     "visible": true
