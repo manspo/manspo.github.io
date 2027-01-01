@@ -1,0 +1,17 @@
+@echo off
+chcp 65001 >nul
+
+set "FOLDER=Том и Джерри на Пляже @ Tom and Jerry on the Beach @ Kinder @ 2007"
+if not exist "%FOLDER%" mkdir "%FOLDER%"
+
+if exist "TT337 .webp" move /y "TT337 .webp" "%FOLDER%\BPZ = TT337.webp" >nul
+if exist "TT338 .webp" move /y "TT338 .webp" "%FOLDER%\BPZ = TT338.webp" >nul
+if exist "TT339 .webp" move /y "TT339 .webp" "%FOLDER%\BPZ = TT339.webp" >nul
+if exist "TT340 .webp" move /y "TT340 .webp" "%FOLDER%\BPZ = TT340.webp" >nul
+if exist "TT341 .webp" move /y "TT341 .webp" "%FOLDER%\BPZ = TT341.webp" >nul
+if exist "TT342 .webp" move /y "TT342 .webp" "%FOLDER%\BPZ = TT342.webp" >nul
+if exist "TT343 .webp" move /y "TT343 .webp" "%FOLDER%\BPZ = TT343.webp" >nul
+if exist "TT344 .webp" move /y "TT344 .webp" "%FOLDER%\BPZ = TT344.webp" >nul
+
+echo Готово!
+pause
