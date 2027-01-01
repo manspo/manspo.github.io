@@ -1,4 +1,4 @@
-const CACHE_NAME = 'capsule-data-v12';
+const CACHE_NAME = 'capsule-data-v13';
 
 self.addEventListener('install', event => {
   console.log('🔧 SW: Установка');
